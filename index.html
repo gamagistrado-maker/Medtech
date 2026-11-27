@@ -1,0 +1,4158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYTOGEN-3D // BS Medical Technology Cytogenetics Reviewer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-elevated: #0f172a;
+      --bg-card: rgba(15, 23, 42, 0.74);
+      --bg-card-hover: rgba(20, 30, 54, 0.88);
+      --border: rgba(56, 189, 248, 0.16);
+      --border-strong: rgba(45, 212, 191, 0.35);
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+      --shadow-glass: 0 12px 36px rgba(2, 6, 23, 0.55);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(45, 212, 191, 0.08), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.04), transparent 42%),
+        linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.86);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(45, 212, 191, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: var(--font-sans);
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(45, 212, 191, 0.18));
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
+    }
+
+    .hud-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      cursor: default;
+    }
+
+    .metric-pill strong {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .metric-pill.weak-pill {
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .metric-pill.weak-pill.has-weak {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.1);
+      color: #fde68a;
+    }
+
+    .metric-pill.weak-pill.has-weak strong {
+      color: var(--amber);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(370px, 44%) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .workspace.stage-collapsed {
+      grid-template-columns: 1fr;
+    }
+
+    /* Glass Panel */
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* 3D Stage Panel */
+    .stage-panel {
+      position: sticky;
+      top: 82px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .workspace.stage-collapsed .stage-panel {
+      position: static;
+    }
+
+    .workspace.stage-collapsed .stage-body {
+      display: none;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 10px var(--teal);
+    }
+
+    .stage-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #f1f5f9;
+    }
+
+    .engine-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      background: rgba(45, 212, 191, 0.1);
+      color: var(--teal);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: var(--font-sans);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan);
+      color: #f8fafc;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .btn-ghost.active {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: rgba(45, 212, 191, 0.12);
+    }
+
+    .btn-primary {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(45, 212, 191, 0.2));
+      color: #f8fafc;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: var(--font-sans);
+    }
+
+    .btn-primary:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .btn-amber {
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: var(--font-sans);
+    }
+
+    .btn-amber:hover {
+      background: rgba(251, 191, 36, 0.24);
+    }
+
+    .stage-mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stage-mode-btn {
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.65);
+      color: var(--text-secondary);
+      padding: 8px 8px;
+      border-radius: 9px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+      font-family: var(--font-sans);
+    }
+
+    .stage-mode-btn:hover {
+      color: var(--text-primary);
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .stage-mode-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #f8fafc;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      background: radial-gradient(circle at 50% 45%, #111b30 0%, #070b13 85%);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .canvas-shell:active {
+      cursor: grabbing;
+    }
+
+    #stageViewport {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    #stageViewport canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .hud-tag {
+      pointer-events: auto;
+      font-size: 0.71rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      color: var(--cyan);
+      backdrop-filter: blur(8px);
+    }
+
+    .canvas-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .control-group {
+      display: flex;
+      gap: 5px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .mini-ctrl {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(9, 13, 22, 0.84);
+      color: var(--text-primary);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      font-family: var(--font-sans);
+    }
+
+    .mini-ctrl:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .mini-ctrl.active {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: rgba(45, 212, 191, 0.16);
+    }
+
+    .stage-subbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .step-pill {
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.6);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+
+    .step-pill:hover {
+      color: var(--text-primary);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .step-pill.active {
+      background: rgba(45, 212, 191, 0.16);
+      border-color: var(--teal);
+      color: #f8fafc;
+    }
+
+    .stage-caption {
+      background: rgba(9, 13, 22, 0.68);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+    }
+
+    .stage-caption strong {
+      color: #f8fafc;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.84rem;
+    }
+
+    /* Main Content Panel */
+    .main-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .section-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-view.active {
+      display: flex;
+    }
+
+    /* Filter Toolbar */
+    .toolbar-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      flex: 1 1 240px;
+      position: relative;
+    }
+
+    .search-input, .text-input, .select-input {
+      width: 100%;
+      background: rgba(9, 13, 22, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .search-input:focus, .text-input:focus, .select-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.6);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+
+    .filter-chip:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--text-primary);
+    }
+
+    .filter-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #f8fafc;
+    }
+
+    .filter-chip.weak-chip.active {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+
+    /* Concept Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .concept-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .concept-card:hover {
+      border-color: rgba(56, 189, 248, 0.34);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .concept-card.is-weak {
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .concept-card.is-reviewed {
+      border-color: rgba(45, 212, 191, 0.34);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .module-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .module-tag.lab {
+      background: rgba(45, 212, 191, 0.12);
+      color: var(--teal);
+      border-color: rgba(45, 212, 191, 0.25);
+    }
+
+    .module-tag.rdna {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.28);
+    }
+
+    .module-tag.txtl {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge-trap {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .badge-weak {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--rose);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+
+    .card-summary {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .card-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .card-bullets li {
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .card-bullets li::before {
+      content: "›";
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .gene-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .gene-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(9, 13, 22, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+    }
+
+    .trap-box {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: #fde68a;
+    }
+
+    .trap-box strong {
+      color: var(--amber);
+    }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Practice Lab */
+    .lab-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lab-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .lab-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .seq-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seq-input-row .text-input {
+      flex: 1 1 280px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+    }
+
+    .strand-table {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(9, 13, 22, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .strand-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    .strand-label {
+      min-width: 175px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .strand-seq {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: #f8fafc;
+      word-break: break-all;
+    }
+
+    .strand-seq.template { color: var(--cyan); }
+    .strand-seq.coding { color: #cbd5e1; }
+    .strand-seq.mrna { color: var(--teal); font-weight: 700; }
+
+    .codon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .codon-card {
+      background: rgba(9, 13, 22, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .codon-card.is-start {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .codon-card.is-stop {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .codon-card.is-untranslated {
+      opacity: 0.62;
+      border-style: dashed;
+    }
+
+    .codon-idx {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .codon-triplet {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .codon-anticodon {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+    }
+
+    .codon-aa {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--teal);
+    }
+
+    .codon-card.is-stop .codon-aa {
+      color: var(--amber);
+    }
+
+    .codon-note {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .warning-banner {
+      background: rgba(251, 113, 133, 0.1);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fecdd3;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.81rem;
+    }
+
+    /* Punnett Square & Cross Calculator */
+    .cross-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 140px;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .cross-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .punnett-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(9, 13, 22, 0.8);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    .punnett-table th, .punnett-table td {
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      text-align: center;
+      padding: 12px 8px;
+    }
+
+    .punnett-table th {
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--cyan);
+      font-size: 0.85rem;
+    }
+
+    .punnett-cell {
+      font-size: 1rem;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+
+    .punnett-cell.affected {
+      background: rgba(251, 113, 133, 0.16);
+      color: #fda4af;
+    }
+
+    .punnett-cell.carrier {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+    }
+
+    .punnett-cell.unaffected {
+      background: rgba(45, 212, 191, 0.14);
+      color: #99f6e4;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .breakdown-item {
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .breakdown-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: rgba(148, 163, 184, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Batch Quiz Engine */
+    .quiz-controls {
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quiz-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quiz-q-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .quiz-q-card.correct {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .quiz-q-card.incorrect {
+      border-color: rgba(251, 113, 133, 0.55);
+    }
+
+    .quiz-q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-type-badge {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .q-prompt {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .q-options {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .q-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      transition: all 0.14s ease;
+    }
+
+    .q-option:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .q-option.selected {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .q-option.opt-correct {
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.14);
+    }
+
+    .q-option.opt-wrong {
+      border-color: var(--rose);
+      background: rgba(251, 113, 133, 0.14);
+    }
+
+    .q-feedback {
+      background: rgba(9, 13, 22, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.83rem;
+    }
+
+    .quiz-footer {
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .batch-summary {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-left: 4px solid var(--teal);
+    }
+
+    .empty-state {
+      padding: 28px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .stage-panel {
+        position: static;
+      }
+      .canvas-shell {
+        height: 310px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+      .workspace {
+        padding: 12px;
+      }
+      .cross-grid {
+        grid-template-columns: 1fr;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .stage-mode-pills {
+        grid-template-columns: 1fr;
+      }
+      .strand-label {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark mono">3D</div>
+        <div>
+          <div class="brand-title">CYTOGEN-3D Reviewer</div>
+          <div class="brand-sub">2nd-Year BS Medical Technology &middot; Cytogenetics Interactive Lab</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Workspace sections">
+        <button class="nav-tab active" data-tab="explorer" type="button">1. Concept Explorer</button>
+        <button class="nav-tab" data-tab="practice" type="button">2. Practice Lab</button>
+        <button class="nav-tab" data-tab="quiz" type="button">3. Batch Quiz (5Q)</button>
+      </nav>
+
+      <div class="hud-metrics">
+        <span class="metric-pill" id="reviewedPill">Reviewed: <strong>0 / 27</strong></span>
+        <span class="metric-pill" id="scorePill">Quiz Accuracy: <strong>--</strong></span>
+        <button class="metric-pill weak-pill" id="weakHeaderBtn" type="button" title="Jump to Weak-Spot Review">
+          Weak Spots: <strong id="weakCountVal">0</strong>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspaceRoot">
+    <!-- Left / Top 3D Stage -->
+    <aside class="glass-panel stage-panel" id="stagePanel">
+      <div class="stage-header">
+        <div class="stage-title-wrap">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="stage-label">3D Molecular &amp; Cytogenetic Stage</span>
+          <span class="engine-badge" id="engineModeBadge">Initializing...</span>
+        </div>
+        <button class="btn-ghost" id="toggleStageCollapseBtn" type="button">Hide 3D Stage</button>
+      </div>
+
+      <div class="stage-body" id="stageBody">
+        <div class="stage-mode-pills" role="tablist" aria-label="3D view modes">
+          <button class="stage-mode-btn active" data-3dmode="tx-tl" type="button">DNA / Tx &amp; Tl</button>
+          <button class="stage-mode-btn" data-3dmode="chrom" type="button">Chromosomes / Karyotype</button>
+          <button class="stage-mode-btn" data-3dmode="rdna" type="button">Recombinant DNA</button>
+        </div>
+
+        <div class="canvas-shell" id="canvasShell">
+          <div id="stageViewport"></div>
+          <div class="canvas-overlay-top">
+            <span class="hud-tag mono" id="stageHudMode">TX/TL // STEP 1/4</span>
+            <span class="hud-tag">Drag to Orbit &middot; Scroll to Zoom</span>
+          </div>
+          <div class="canvas-controls">
+            <div class="control-group">
+              <button class="mini-ctrl active" id="playPauseBtn" type="button">Pause</button>
+              <button class="mini-ctrl active" id="autoRotateBtn" type="button">Auto-Orbit: On</button>
+              <button class="mini-ctrl" id="resetCamBtn" type="button">Reset View</button>
+            </div>
+            <div class="control-group">
+              <button class="mini-ctrl" id="zoomOutBtn" type="button">-</button>
+              <button class="mini-ctrl" id="zoomInBtn" type="button">+</button>
+              <button class="mini-ctrl" id="prevStepBtn" type="button">&lsaquo; Prev</button>
+              <button class="mini-ctrl" id="nextStepBtn" type="button">Next &rsaquo;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-subbar">
+          <div class="step-pills" id="stageStepPills"></div>
+          <div class="stage-caption" id="stageCaption"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right / Main Study Workspace -->
+    <section class="main-panel">
+      <!-- TAB 1: CONCEPT EXPLORER -->
+      <div class="section-view active" id="view-explorer">
+        <div class="glass-panel toolbar-card">
+          <div class="toolbar-top">
+            <div class="search-box">
+              <input class="search-input" id="conceptSearchInput" type="search" placeholder="Search concepts, genes (HTT, CFTR, HBB, F8, DMD, FGFR3, PAH, TYR), lab tests..." />
+            </div>
+            <button class="btn-ghost" id="examTrapFilterBtn" type="button">Exam Traps Only</button>
+          </div>
+          <div class="filter-chips" id="moduleFilterChips">
+            <button class="filter-chip active" data-module="all" type="button">All Modules (27)</button>
+            <button class="filter-chip" data-module="disorders" type="button">Genetic Disorders (8)</button>
+            <button class="filter-chip" data-module="lab" type="button">Lab Diagnostics (5)</button>
+            <button class="filter-chip" data-module="rdna" type="button">Genetic Eng &amp; rDNA (6)</button>
+            <button class="filter-chip" data-module="txtl" type="button">Transcription &amp; Translation (8)</button>
+            <button class="filter-chip weak-chip" data-module="weak" id="weakFilterChip" type="button">Weak-Spot Review (0)</button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+      </div>
+
+      <!-- TAB 2: PRACTICE LAB -->
+      <div class="section-view" id="view-practice">
+        <!-- Tool A: Transcription & Codon Builder -->
+        <div class="glass-panel lab-card">
+          <div class="lab-header">
+            <div>
+              <h2 class="lab-title">Transcription &amp; Codon Builder</h2>
+              <p class="lab-desc">Enter a <span class="mono">3'&rarr;5'</span> DNA template strand to transcribe <span class="mono">5'&rarr;3'</span> mRNA (<span class="mono">A&rarr;U, T&rarr;A, C&rarr;G, G&rarr;C</span>), identify <span class="mono">AUG</span> start &amp; stop codons (<span class="mono">UAA, UAG, UGA</span>), and inspect <span class="mono">3'&rarr;5'</span> tRNA anticodons.</p>
+            </div>
+            <button class="btn-ghost" id="syncSeqTo3DBtn" type="button">Sync 3D Ribosome View</button>
+          </div>
+
+          <div class="preset-row">
+            <button class="filter-chip active" data-seqpreset="TAC GGA CTT ACT" type="button">Lecture Example: 3'-TAC GGA CTT ACT-5'</button>
+            <button class="filter-chip" data-seqpreset="TAC CTT ACT" type="button">HBB Codon 6 Normal (Glu): 3'-TAC CTT ACT-5'</button>
+            <button class="filter-chip" data-seqpreset="TAC CAT ACT" type="button">HBB Sickle Variant (Val / HbS): 3'-TAC CAT ACT-5'</button>
+            <button class="filter-chip" data-seqpreset="TAC AGG ACT TAC T" type="button">Frameshift (+1 Insertion): 3'-TAC AGG ACT TAC T-5'</button>
+          </div>
+
+          <div class="seq-input-row">
+            <input class="text-input" id="templateSeqInput" type="text" value="3'-TAC GGA CTT ACT-5'" aria-label="3' to 5' DNA template sequence" />
+            <button class="btn-primary" id="runTranscribeBtn" type="button">Transcribe &amp; Translate</button>
+          </div>
+
+          <div id="seqWarningBox" class="warning-banner" style="display:none;"></div>
+
+          <div class="strand-table" id="strandOutput"></div>
+          <div class="codon-grid" id="codonGrid"></div>
+        </div>
+
+        <!-- Tool B: Autosomal Recessive Cross Calculator -->
+        <div class="glass-panel lab-card">
+          <div class="lab-header">
+            <div>
+              <h2 class="lab-title">Mendelian Inheritance Cross Calculator</h2>
+              <p class="lab-desc">Interactive Punnett analysis centered on the classic autosomal recessive <span class="mono">Aa &times; Aa</span> cross (<span class="mono">25% aa</span> affected, <span class="mono">50% Aa</span> carrier, <span class="mono">25% AA</span> unaffected non-carrier), plus autosomal dominant <span class="mono">Hh &times; hh</span> comparison.</p>
+            </div>
+            <div class="control-group">
+              <button class="btn-ghost active" id="modeARBtn" type="button">Autosomal Recessive (Aa &times; Aa)</button>
+              <button class="btn-ghost" id="modeADBtn" type="button">Autosomal Dominant (Hh &times; hh)</button>
+            </div>
+          </div>
+
+          <div class="cross-controls">
+            <div class="field-group">
+              <label class="field-label" for="crossConditionSelect">Condition / Gene Example</label>
+              <select class="select-input" id="crossConditionSelect"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="parent1Select">Parent 1 Genotype</label>
+              <select class="select-input" id="parent1Select"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="parent2Select">Parent 2 Genotype</label>
+              <select class="select-input" id="parent2Select"></select>
+            </div>
+            <button class="btn-amber" id="resetClassicCrossBtn" type="button">Reset Standard Cross</button>
+          </div>
+
+          <div class="cross-grid">
+            <div id="punnettContainer"></div>
+            <div class="breakdown-list" id="crossBreakdown"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BATCH QUIZ ENGINE -->
+      <div class="section-view" id="view-quiz">
+        <div class="glass-panel quiz-controls">
+          <div class="quiz-filter-row">
+            <label class="field-label" for="quizTopicFilter">Batch Filter:</label>
+            <select class="select-input" id="quizTopicFilter" style="width:auto; min-width:220px;">
+              <option value="all">All Modules (Mixed 5-Question Batch)</option>
+              <option value="disorders">Genetic Disorders</option>
+              <option value="lab">Lab Diagnostics</option>
+              <option value="rdna">Genetic Engineering &amp; rDNA</option>
+              <option value="txtl">Transcription &amp; Translation</option>
+              <option value="traps">Exam Traps Focus</option>
+              <option value="weak">Weak-Spot Review Only</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <button class="btn-primary" id="newBatchBtn" type="button">Deal New 5-Question Batch</button>
+          </div>
+        </div>
+
+        <div id="batchSummaryMount"></div>
+        <div class="quiz-list" id="quizQuestionsMount"></div>
+
+        <div class="glass-panel quiz-footer">
+          <div class="brand-sub" id="quizFooterHint">Answer all 5 questions and submit to score, inspect exam traps, and update Weak-Spot Review.</div>
+          <div class="control-group">
+            <button class="btn-amber" id="clearWeakSpotsBtn" type="button">Clear Weak Spots</button>
+            <button class="btn-primary" id="submitBatchBtn" type="button">Submit Batch (5 Questions)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         1. STRICT CURRICULUM DATA (ONLY FROM THE TWO MATERIALS)
+         ========================================================= */
+      const STUDY_CARDS = [
+        // --- MODULE 1: GENETIC DISORDERS (8) ---
+        {
+          id: "central-dogma",
+          module: "disorders",
+          moduleLabel: "Genetic Disorders",
+          title: "Central Dogma & Molecular Basis of Disease",
+          summary: "Genetic information flows from DNA to RNA (transcription) and from RNA to protein (translation); alterations at any step can produce disease.",
+          bullets: [
+            "DNA stores heritable sequence instructions; RNA carries transcript copies; proteins execute cellular structure and enzymatic function.",
+            "Sequence changes in DNA alter mRNA codons or splicing, leading to absent, reduced, or misfolded proteins.",
+            "Clinical severity depends on whether protein function is lost, altered, or produced in abnormal amounts."
+          ],
+          genes: ["HBB", "CFTR"],
+          examTrap: "Central Dogma explains how a single DNA nucleotide change (e.g., HBB codon 6) propagates through mRNA to alter protein structure and clinical phenotype.",
+          stage: { mode: "tx-tl", step: 0 }
+        },
+        {
+          id: "inherited-vs-denovo",
+          module: "disorders",
+          moduleLabel: "Genetic Disorders",
+          title: "Genetic vs. Inherited & De Novo Variants",
+          summary: "All inherited disorders are genetic, but not all genetic disorders are inherited from a parent.",
+          bullets: [
+            "Inherited disorder: pathogenic variant is transmitted from one or both parents (e.g., sickle cell disease via HBB).",
+            "De novo variant: a new genetic change arising spontaneously in a germ cell or early embryo with unaffected parents (e.g., most cases of achondroplasia via FGFR3).",
+            "Somatic mutations affect body tissues and are not passed to offspring, whereas germline variants can be transmitted."
+          ],
+          genes: ["HBB", "FGFR3"],
+          examTrap: "Exam Trap — Genetic vs. Inherited: 'Genetic' means caused by a DNA/chromosomal change; 'Inherited' specifically means passed down from parent(s). A de novo FGFR3 mutation is genetic even when neither parent carries it.",
+          stage: { mode: "chrom", step: 0 }
+        },
+        {
+          id: "mendelian-inheritance",
+          module: "disorders",
+          moduleLabel: "Genetic Disorders",
+          title: "Single-Gene Mendelian Inheritance Patterns",
+          summary: "Single-gene disorders follow predictable autosomal dominant, autosomal recessive, or X-linked transmission ratios.",
+          bullets: [
+            "Autosomal Dominant (Hh × hh): 50% affected (Hh), 50% unaffected (hh); one mutant allele suffices (e.g., Huntington disease / HTT; achondroplasia / FGFR3).",
+            "Autosomal Recessive (Aa × Aa): 25% affected (aa), 50% carrier (Aa), 25% unaffected non-carrier (AA); e.g., cystic fibrosis (CFTR), sickle cell disease (HBB), PAH, TYR.",
+            "X-Linked (e.g., hemophilia A / F8; Duchenne muscular dystrophy / DMD): males (XY) are hemizygous and express the condition from a single X-linked variant; females are typically carriers."
+          ],
+          genes: ["HTT", "FGFR3", "CFTR", "HBB", "PAH", "TYR", "F8", "DMD"],
+          examTrap: "Exam Trap — Autosomal Recessive Carriers: In Aa × Aa, 50% of ALL offspring are Aa carriers, and 2/3 of clinically unaffected offspring are carriers.",
+          stage: { mode: "chrom", step: 0 }
+        },
+        {
+          id: "penetrance-expressivity",
+          module: "disorders",
+          moduleLabel: "Genetic Disorders",
+          title: "Genotype, Phenotype, Penetrance & Expressivity",
+          summary: "Genotype does not always map one-to-one onto clinical appearance due to penetrance and variable expressivity.",
+          bullets: [
+            "Genotype: an individual's specific allele combination (e.g., AA, Aa, aa, or Hh).",
+            "Phenotype: observable biochemical, physical, or clinical traits resulting from genotype and environment.",
+            "Penetrance: proportion of individuals with a disease genotype who show ANY clinical features (all-or-none frequency across a group).",
+            "Expressivity: degree or severity of clinical features among affected individuals who carry the same genotype."
+          ],
+          genes: ["HTT", "FGFR3"],
+          examTrap: "Exam Trap — Penetrance vs. Expressivity: Penetrance asks 'Does the phenotype appear at all?' (percentage of carriers affected). Expressivity asks 'How mild or severe is it in those who express it?'",
+          stage: { mode: "tx-tl", step: 3 }
+        },
+        {
+          id: "gene-mutations",
+          module: "disorders",
+          moduleLabel: "Genetic Disorders",
+          title: "Point, Insertion, Deletion & Frameshift Mutations",
+          summary: "Small DNA sequence variants alter codons differently depending on whether the triplet reading frame stays intact.",
+          bullets: [
+            "Point mutation (base substitution): replaces a single nucleotide; may cause a missense change (e.g., HBB Glu -> Val), nonsense stop, or silent codon.",
+            "Insertion or deletion (indel): adds or removes nucleotides in DNA.",
+            "Frameshift mutation: insertion or deletion of nucleotides NOT in a multiple of 3, shifting every downstream triplet codon and typically producing a nonfunctional protein or premature stop."
+          ],
+          genes: ["HBB", "CFTR", "DMD"],
+          examTrap: "Exam Trap — Frameshift vs. Point Mutation: A single-base substitution (point mutation) changes at most one codon; a 1- or 2-base insertion/deletion shifts the entire downstream reading frame.",
+          stage: { mode: "tx-tl", step: 3 }
+        },
+        {
+          id: "numerical-aneuploidy",
+          module: "disorders",
+          moduleLabel: "Genetic Disorders",
+          title: "Numerical Chromosomal Abnormalities (Aneuploidy)",
+          summary: "Nondisjunction during cell division produces gametes or cells with an extra chromosome (trisomy) or a missing chromosome (monosomy).",
+          bullets: [
+            "Nondisjunction: failure of homologous chromosomes or sister chromatids to separate properly.",
+            "Autosomal trisomies: Down syndrome (Trisomy 21), Edwards syndrome (Trisomy 18), Patau syndrome (Trisomy 13).",
+            "Sex chromosome aneuploidies: Turner syndrome (45,X — monosomy X) and Klinefelter syndrome (47,XXY)."
+          ],
+          genes: ["45,X", "47,XXY", "T21", "T18", "T13"],
+          examTrap: "Exam Trap — Turner vs. Klinefelter: Turner syndrome is 45,X (monosomy X, total 45 chromosomes), whereas Klinefelter syndrome is 47,XXY (trisomy sex chromosome complement, total 47).",
+          stage: { mode: "chrom", step: 1 }
+        },
+        {
+          id: "structural-rearrangements",
+          module: "disorders",
+          moduleLabel: "Genetic Disorders",
+          title: "Structural Chromosomal Rearrangements",
+          summary: "Chromosomal breakage and rejoining can lose, repeat, flip, or relocate chromosome segments.",
+          bullets: [
+            "Deletion: loss of a chromosomal segment, causing missing genetic material.",
+            "Duplication: repetition of a chromosomal segment, causing copy-number gain.",
+            "Inversion: a chromosome segment breaks out, flips 180 degrees, and reinserts in reverse orientation.",
+            "Translocation: exchange or transfer of segments between non-homologous chromosomes."
+          ],
+          genes: ["Del", "Dup", "Inv", "Trans"],
+          examTrap: "Exam Trap — Balanced vs. Copy-Number Change: Deletions and duplications change total DNA copy number; inversions and balanced translocations rearrange segment order/location.",
+          stage: { mode: "chrom", step: 4 }
+        },
+        {
+          id: "multifactorial-disorders",
+          module: "disorders",
+          moduleLabel: "Genetic Disorders",
+          title: "Multifactorial (Complex) Disorders",
+          summary: "Multifactorial disorders arise from the combined interaction of multiple genes and environmental factors rather than a single Mendelian locus.",
+          bullets: [
+            "Do not follow simple 25% or 50% single-gene Mendelian ratios.",
+            "Clinical examples: type 2 diabetes, hypertension, congenital heart defects, and some cancers.",
+            "Family clustering occurs, yet lifestyle and environmental exposures strongly influence onset and severity."
+          ],
+          genes: ["Polygenic", "Env"],
+          examTrap: "Exam Trap — Single-Gene vs. Multifactorial: Type 2 diabetes and hypertension show familial risk without simple autosomal dominant/recessive ratios because multiple genes + environment act together.",
+          stage: { mode: "chrom", step: 0 }
+        },
+
+        // --- MODULE 2: LAB DIAGNOSTICS (5) ---
+        {
+          id: "lab-karyotyping",
+          module: "lab",
+          moduleLabel: "Lab Diagnostics",
+          title: "Karyotyping (Metaphase Cytogenetics)",
+          summary: "Karyotyping arrests dividing cells in metaphase to arrange homologous chromosome pairs by size, banding pattern, and centromere position.",
+          bullets: [
+            "Requires actively dividing cells cultured and arrested at metaphase when chromosomes are maximally condensed.",
+            "Homologous pairs are matched by overall size, characteristic G-banding pattern, and centromere position.",
+            "Ideal for numerical aneuploidies (Trisomy 21, 18, 13; 45,X; 47,XXY) and large structural rearrangements.",
+            "Limitation: cannot resolve single-base point mutations or very small microdeletions below microscopic banding resolution."
+          ],
+          genes: ["Metaphase", "Banding"],
+          examTrap: "Exam Trap — Karyotype Scope: A normal karyotype rules out whole-chromosome aneuploidy, NOT single-gene variants like CFTR, HBB, or HTT.",
+          stage: { mode: "chrom", step: 0 }
+        },
+        {
+          id: "lab-fish",
+          module: "lab",
+          moduleLabel: "Lab Diagnostics",
+          title: "FISH (Fluorescence In Situ Hybridization)",
+          summary: "FISH hybridizes fluorescently labeled DNA probes to complementary target sequences on metaphase chromosomes or interphase nuclei.",
+          bullets: [
+            "Works on both metaphase spreads AND non-dividing interphase nuclei (faster turnaround without cell culture for metaphase).",
+            "Detects targeted chromosome counts, specific locus deletions/duplications, or probe-spanning rearrangements.",
+            "Targeted limitation: FISH only answers whether the specific probe region is present, duplicated, deleted, or rearranged—it does not scan the whole genome."
+          ],
+          genes: ["FISH", "Probe"],
+          examTrap: "Exam Trap — FISH Limitation: Because FISH uses locus-specific probes, a negative FISH result only excludes abnormalities at that targeted probe site, not elsewhere in the genome.",
+          stage: { mode: "chrom", step: 4 }
+        },
+        {
+          id: "lab-dna-assays",
+          module: "lab",
+          moduleLabel: "Lab Diagnostics",
+          title: "PCR, DNA Sequencing & Chromosomal Microarray",
+          summary: "Molecular DNA diagnostics resolve targeted amplification, exact nucleotide order, and genome-wide copy-number changes.",
+          bullets: [
+            "PCR: rapidly amplifies a specific target DNA region for downstream analysis or targeted variant detection.",
+            "DNA Sequencing: determines exact nucleotide sequence to detect point mutations, small indels, frameshifts, and HBB splice-site variants.",
+            "Chromosomal Microarray (CMA): detects genome-wide submicroscopic copy-number gains (duplications) and losses (deletions) at much higher resolution than karyotyping."
+          ],
+          genes: ["PCR", "DNA Seq", "CMA"],
+          examTrap: "Exam Trap — Karyotype vs. CMA vs. Sequencing: Use karyotyping for aneuploidy/balanced rearrangements, CMA for genome-wide copy-number gains/losses, and DNA sequencing for single-base/splice mutations.",
+          stage: { mode: "chrom", step: 5 }
+        },
+        {
+          id: "lab-rna-assays",
+          module: "lab",
+          moduleLabel: "Lab Diagnostics",
+          title: "RT-PCR (cDNA), qPCR & RNA Sequencing",
+          summary: "RNA-based molecular assays measure gene expression, reverse-transcribe mRNA into cDNA, and inspect transcript splicing.",
+          bullets: [
+            "RT-PCR: uses reverse transcriptase to convert mRNA into complementary DNA (cDNA) prior to PCR amplification.",
+            "qPCR (Quantitative PCR): monitors amplification in real time to quantify target nucleic acid / transcript abundance.",
+            "RNA Sequencing: profiles transcriptome-wide RNA expression levels and detects altered splicing patterns (such as exon skipping or intron retention)."
+          ],
+          genes: ["RT-PCR", "cDNA", "qPCR", "RNA-seq"],
+          examTrap: "Exam Trap — RT-PCR vs. qPCR: RT-PCR stands for Reverse Transcription PCR (RNA -> cDNA); qPCR is quantitative real-time measurement. Both can be combined when quantifying mRNA.",
+          stage: { mode: "tx-tl", step: 2 }
+        },
+        {
+          id: "lab-qa-controls",
+          module: "lab",
+          moduleLabel: "Lab Diagnostics",
+          title: "Quality Assurance, Controls & Clinical Context",
+          summary: "Reliable cytogenetic and molecular reporting requires validated specimens, run controls, and correlation with clinical findings.",
+          bullets: [
+            "Specimen & pre-analytical integrity: correct sample type, sterile/viable cells for metaphase karyotyping, and intact nucleic acids for PCR/RNA tests.",
+            "Assay controls: positive controls verify reagent/probe performance, negative/no-template controls detect contamination, and internal controls confirm sample amplification/hybridization.",
+            "Clinical context: laboratory findings must be interpreted alongside phenotype, family history, and inheritance pattern."
+          ],
+          genes: ["QA", "Controls"],
+          examTrap: "Exam Trap — No-Template Negative Control: Signal appearing in a negative (no-template) PCR control indicates contamination and invalidates the run.",
+          stage: { mode: "rdna", step: 4 }
+        },
+
+        // --- MODULE 3: GENETIC ENGINEERING & rDNA (6) ---
+        {
+          id: "ge-vs-rdna",
+          module: "rdna",
+          moduleLabel: "Genetic Eng & rDNA",
+          title: "Genetic Engineering vs. Recombinant DNA Technology",
+          summary: "Genetic engineering is the broader deliberate modification of an organism's DNA, whereas recombinant DNA (rDNA) technology specifically joins DNA from different sources.",
+          bullets: [
+            "Genetic Engineering: overarching discipline of intentionally altering genetic material to add, remove, or modify traits or product synthesis.",
+            "Recombinant DNA (rDNA) Technology: laboratory method that combines DNA sequences from two different sources (e.g., human gene + bacterial plasmid) into one construct.",
+            "rDNA serves as a foundational toolkit within genetic engineering."
+          ],
+          genes: ["rDNA", "GE"],
+          examTrap: "Exam Trap — Genetic Engineering vs. rDNA: Do not treat them as strictly identical; genetic engineering is the broad modification goal, while rDNA specifically creates a hybrid DNA molecule from distinct sources.",
+          stage: { mode: "rdna", step: 0 }
+        },
+        {
+          id: "rdna-enzymes",
+          module: "rdna",
+          moduleLabel: "Genetic Eng & rDNA",
+          title: "Restriction Enzymes & DNA Ligase",
+          summary: "Restriction enzymes act as 'molecular scissors' at specific recognition sites, and DNA ligase covalently seals the cut fragments.",
+          bullets: [
+            "Restriction Enzymes ('molecular scissors'): recognize specific DNA sequences and cleave sugar-phosphate backbones.",
+            "Sticky Ends: staggered cuts leaving short single-stranded overhangs that base-pair specifically with complementary overhangs.",
+            "Blunt Ends: straight flush cuts across both strands with no single-stranded overhang.",
+            "DNA Ligase: catalyzes phosphodiester bond formation to join insert DNA and cut vector into one stable molecule."
+          ],
+          genes: ["Restriction", "Ligase"],
+          examTrap: "Exam Trap — Sticky vs. Blunt Ends & Ligase Role: Restriction enzymes only cut DNA (they never join); sticky overhangs anneal transiently by hydrogen bonds until DNA ligase permanently seals the backbone.",
+          stage: { mode: "rdna", step: 1 }
+        },
+        {
+          id: "plasmid-vs-vector",
+          module: "rdna",
+          moduleLabel: "Genetic Eng & rDNA",
+          title: "Plasmids, Vectors, Host Cells & Selection",
+          summary: "Plasmids are circular bacterial DNA molecules commonly used as vectors to deliver, replicate, and express target genes inside host cells.",
+          bullets: [
+            "Plasmid: small, circular, extrachromosomal DNA molecule found naturally in bacteria that replicates independently.",
+            "Vector: functional carrier DNA vehicle engineered to transport a foreign gene into a host cell (a plasmid is one common type of vector).",
+            "Host Cell & Transformation: recipient cell (e.g., bacterium) takes up the recombinant plasmid.",
+            "Selection & Expression: selectable markers isolate transformed host cells so only vector-bearing colonies transcribe and translate the target protein."
+          ],
+          genes: ["Plasmid", "Vector", "Host"],
+          examTrap: "Exam Trap — Plasmid vs. Vector: Every cloning plasmid used to carry an insert functions as a vector, but 'vector' is the broader functional role (carrier vehicle), whereas 'plasmid' is a circular DNA structure.",
+          stage: { mode: "rdna", step: 3 }
+        },
+        {
+          id: "rdna-5steps",
+          module: "rdna",
+          moduleLabel: "Genetic Eng & rDNA",
+          title: "The 5-Step Recombinant DNA Workflow",
+          summary: "Producing a recombinant protein follows five sequential laboratory stages from target gene isolation to verified expression.",
+          bullets: [
+            "Step 1 — Gene Identification: isolate or obtain the target coding sequence (e.g., human insulin gene).",
+            "Step 2 — DNA Cutting: cleave both target DNA and plasmid vector with compatible restriction enzymes.",
+            "Step 3 — DNA Joining: anneal insert into vector and seal covalently with DNA ligase.",
+            "Step 4 — Transformation: introduce the recombinant plasmid into competent host cells.",
+            "Step 5 — Selection & Expression: screen/select transformed colonies and express/harvest the recombinant protein."
+          ],
+          genes: ["Step 1-5", "Insulin"],
+          examTrap: "Exam Trap — Workflow Order: DNA cutting (Step 2) and DNA ligase joining (Step 3) must happen BEFORE transformation (Step 4) and selection/expression (Step 5).",
+          stage: { mode: "rdna", step: 2 }
+        },
+        {
+          id: "rdna-applications",
+          module: "rdna",
+          moduleLabel: "Genetic Eng & rDNA",
+          title: "Medical Applications & Recombinant Human Insulin",
+          summary: "Recombinant DNA technology enables large-scale, standardized production of human therapeutic proteins and vaccine antigens.",
+          bullets: [
+            "Recombinant Human Insulin: classic rDNA milestone—human insulin gene cloned into bacterial host cells to produce pure human insulin.",
+            "Human Growth Hormone (hGH): recombinant hormone therapy replacing animal/cadaveric extracts.",
+            "Recombinant Clotting Factors: safer factor replacement products (relevant to bleeding disorders like hemophilia).",
+            "Recombinant Vaccine Antigens: purified surface antigens produced without propagating live infectious pathogens."
+          ],
+          genes: ["Insulin", "hGH", "Clotting", "Vaccines"],
+          examTrap: "Exam Trap — Clinical Scope: Remember the 4 core medical rDNA products in this unit: human insulin, human growth hormone, recombinant clotting factors, and recombinant vaccine antigens.",
+          stage: { mode: "rdna", step: 4 }
+        },
+        {
+          id: "rdna-safety-ethics",
+          module: "rdna",
+          moduleLabel: "Genetic Eng & rDNA",
+          title: "rDNA Limitations, Biosafety & Ethics",
+          summary: "Host biology constraints, laboratory containment, and ethical oversight govern responsible recombinant DNA use.",
+          bullets: [
+            "Technical Limitations: bacterial host cells lack spliceosomes to remove eukaryotic introns and may lack complex eukaryotic post-translational modifications.",
+            "Biosafety & Containment: physical and biological containment prevents unintended release of modified organisms or resistance markers.",
+            "Ethics & Oversight: equitable therapeutic access, informed consent, and responsible clinical boundaries."
+          ],
+          genes: ["cDNA", "Biosafety"],
+          examTrap: "Exam Trap — Why Bacteria Need Intron-Free Coding DNA: Prokaryotic hosts lack eukaryotic splicing machinery, so eukaryotic genes expressed in bacteria must lack introns (such as cDNA derived from mature mRNA).",
+          stage: { mode: "rdna", step: 4 }
+        },
+
+        // --- MODULE 4: TRANSCRIPTION & TRANSLATION (8) ---
+        {
+          id: "tx-strands-direction",
+          module: "txtl",
+          moduleLabel: "Transcription & Translation",
+          title: "Template vs. Coding Strand & Base Pairing Rules",
+          summary: "RNA polymerase reads the 3'->5' DNA template strand to synthesize a complementary 5'->3' RNA strand.",
+          bullets: [
+            "Template strand (3'->5'): read directly by RNA polymerase as the complementary pattern.",
+            "Coding strand (5'->3'): shares the same nucleotide sequence and polarity as the resulting mRNA, except DNA has T where RNA has U.",
+            "RNA synthesis always proceeds 5'->3' using pairing rules: DNA A -> RNA U, DNA T -> RNA A, DNA C -> RNA G, DNA G -> RNA C.",
+            "Lecture Example: Template 3'-TAC GGA CTT ACT-5' -> Coding 5'-ATG CCT GAA TGA-3' -> mRNA 5'-AUG CCU GAA UGA-3'."
+          ],
+          genes: ["3'->5'", "5'->3'", "A->U"],
+          examTrap: "Exam Trap — Template vs. Coding Strand: Never complement the coding strand to get mRNA! Complement the 3'->5' template strand (A->U, T->A); the 5'->3' coding strand already matches mRNA with T replaced by U.",
+          stage: { mode: "tx-tl", step: 1 }
+        },
+        {
+          id: "tx-stages-prok-euk",
+          module: "txtl",
+          moduleLabel: "Transcription & Translation",
+          title: "Transcription Stages & Prokaryotes vs. Eukaryotes",
+          summary: "Transcription proceeds through initiation, elongation, and termination, with key compartmental differences between prokaryotes and eukaryotes.",
+          bullets: [
+            "Three stages: Initiation (polymerase binding & strand opening), Elongation (5'->3' RNA synthesis), and Termination (transcript release).",
+            "Prokaryotes: lack a nucleus, so transcription and translation occur simultaneously (coupled) in the cytoplasm without intron splicing.",
+            "Eukaryotes: transcription and pre-mRNA processing occur inside the nucleus before mature mRNA exports to cytoplasmic ribosomes."
+          ],
+          genes: ["Prok", "Euk", "Nucleus"],
+          examTrap: "Exam Trap — Coupled Expression: Only prokaryotes couple transcription and translation at the same time in the cytoplasm; eukaryotes separate nuclear transcription/processing from cytoplasmic translation.",
+          stage: { mode: "tx-tl", step: 1 }
+        },
+        {
+          id: "tx-splicing",
+          module: "txtl",
+          moduleLabel: "Transcription & Translation",
+          title: "Eukaryotic Pre-mRNA Processing & Alternative Splicing",
+          summary: "Eukaryotic pre-mRNA undergoes 5' capping, 3' polyadenylation, and spliceosome-mediated intron removal before nuclear export.",
+          bullets: [
+            "5' 7-Methylguanosine Cap: protects the 5' end from degradation and aids ribosome recognition.",
+            "3' Poly-A Tail: stabilizes the transcript and assists export from the nucleus.",
+            "Splicing (Spliceosome): excises noncoding introns and ligates coding exons into mature mRNA.",
+            "Alternative Splicing: joins different combinations of exons from one pre-mRNA to generate multiple distinct protein isoforms."
+          ],
+          genes: ["5' Cap", "Poly-A", "Spliceosome"],
+          examTrap: "Exam Trap — Introns vs. Exons: INtrons stay IN the nucleus (removed); EXons are EXpressed/EXported in mature mRNA.",
+          stage: { mode: "tx-tl", step: 2 }
+        },
+        {
+          id: "genetic-code",
+          module: "txtl",
+          moduleLabel: "Transcription & Translation",
+          title: "The 64-Codon Genetic Code (Start & Stop Codons)",
+          summary: "Triplet mRNA codons total 64 combinations: 61 sense codons specify amino acids and 3 stop codons terminate translation.",
+          bullets: [
+            "64 total codons (4^3): 61 sense codons encode amino acids; 3 stop codons terminate polypeptide synthesis.",
+            "Start codon: AUG (specifies Methionine and sets the translation reading frame).",
+            "Stop codons: UAA, UAG, and UGA—they do NOT encode any amino acid and have no matching tRNA anticodon.",
+            "Degeneracy/Redundancy: multiple codons can specify the same amino acid, buffering some third-base changes."
+          ],
+          genes: ["AUG", "UAA", "UAG", "UGA"],
+          examTrap: "Exam Trap — Stop Codons Are Not Amino Acids: UAA, UAG, and UGA signal translation termination; they do NOT add an amino acid and are never counted in peptide length.",
+          stage: { mode: "tx-tl", step: 3 }
+        },
+        {
+          id: "trna-wobble",
+          module: "txtl",
+          moduleLabel: "Transcription & Translation",
+          title: "Codon–Anticodon Pairing & Wobble Base Pairing",
+          summary: "tRNA brings the matching amino acid via antiparallel codon–anticodon base pairing, with flexible 'wobble' at the third codon base.",
+          bullets: [
+            "Antiparallel alignment: mRNA codon 5'-AUG-3' pairs with tRNA anticodon 3'-UAC-5'.",
+            "Lecture chain example: mRNA 5'-AUG CCU GAA UGA-3' pairs with tRNA anticodons 3'-UAC-5' (Met), 3'-GGA-5' (Pro), 3'-CUU-5' (Glu), then terminates at UGA.",
+            "Wobble pairing: relaxed base-pairing rules at the 3rd nucleotide of the mRNA codon (5' position of the tRNA anticodon) allow one tRNA to recognize synonymous codons."
+          ],
+          genes: ["tRNA", "Wobble", "3'-UAC-5'"],
+          examTrap: "Exam Trap — Polarity Flip: Always write mRNA codon 5'->3' and tRNA anticodon antiparallel 3'->5' (e.g., 5'-AUG-3' pairs with 3'-UAC-5').",
+          stage: { mode: "tx-tl", step: 3 }
+        },
+        {
+          id: "tl-ribosome",
+          module: "txtl",
+          moduleLabel: "Transcription & Translation",
+          title: "Ribosome Subunits & A / P / E Sites",
+          summary: "Translation occurs on ribosomes composed of small and large subunits housing the A, P, and E tRNA binding sites.",
+          bullets: [
+            "Small subunit: binds mRNA and coordinates accurate codon–anticodon decoding.",
+            "Large subunit: catalyzes peptide bond formation between amino acids.",
+            "P (Peptidyl) site: holds the tRNA carrying the growing polypeptide chain (and receives initiator Met-tRNA at start).",
+            "A (Aminoacyl) site: receives the incoming charged aminoacyl-tRNA; E (Exit) site releases the uncharged tRNA."
+          ],
+          genes: ["A-site", "P-site", "E-site"],
+          examTrap: "Exam Trap — Initiator Site Exception: Every regular incoming aminoacyl-tRNA enters at the A site, EXCEPT the initiator tRNA (Met) at AUG, which starts directly in the P site.",
+          stage: { mode: "tx-tl", step: 3 }
+        },
+        {
+          id: "protein-structure",
+          module: "txtl",
+          moduleLabel: "Transcription & Translation",
+          title: "Four Levels of Protein Structure",
+          summary: "Polypeptide chains fold through primary, secondary, tertiary, and quaternary hierarchy to achieve biological function.",
+          bullets: [
+            "Primary structure: linear sequence of amino acids linked by peptide bonds (directly set by mRNA codons).",
+            "Secondary structure: local repeating folding patterns stabilized by backbone hydrogen bonds.",
+            "Tertiary structure: overall three-dimensional folding of a single polypeptide chain.",
+            "Quaternary structure: assembly of two or more folded polypeptide subunits into a functional complex (e.g., multi-subunit hemoglobin)."
+          ],
+          genes: ["Primary", "Quaternary"],
+          examTrap: "Exam Trap — Primary Drives Higher Folding: Changing a single amino acid in primary structure (e.g., HBB Glu -> Val) can disrupt higher-order folding and subunit interactions.",
+          stage: { mode: "tx-tl", step: 3 }
+        },
+        {
+          id: "clinical-hbb",
+          module: "txtl",
+          moduleLabel: "Transcription & Translation",
+          title: "Clinical Cases: Sickle Cell Disease & Beta-Thalassemia (HBB)",
+          summary: "Distinct mutations in the beta-globin gene (HBB) illustrate how missense coding changes and splice-site defects produce different hematologic disorders.",
+          bullets: [
+            "Sickle Cell Disease (HBB): single-base point substitution changes amino acid 6 from glutamic acid (Glu) to valine (Val), generating abnormal HbS.",
+            "Beta-Thalassemia (HBB): splice-site variants disrupt normal intron removal / exon joining during pre-mRNA splicing, reducing functional beta-globin synthesis.",
+            "Both involve HBB yet occur at different Central Dogma steps (coding missense vs. pre-mRNA splicing)."
+          ],
+          genes: ["HBB", "HbS", "Glu6Val"],
+          examTrap: "Exam Trap — Sickle Cell vs. Beta-Thalassemia: Both map to HBB, but sickle cell is a codon-6 missense change (Glu -> Val -> HbS), whereas beta-thalassemia commonly arises from splice-site variants disrupting mRNA processing.",
+          stage: { mode: "tx-tl", step: 2 }
+        }
+      ];
+
+      /* =========================================================
+         2. COMPLETE 64-CODON GENETIC CODE TABLE
+         ========================================================= */
+      const CODON_TABLE = {
+        UUU: "Phenylalanine (Phe)", UUC: "Phenylalanine (Phe)",
+        UUA: "Leucine (Leu)", UUG: "Leucine (Leu)",
+        CUU: "Leucine (Leu)", CUC: "Leucine (Leu)", CUA: "Leucine (Leu)", CUG: "Leucine (Leu)",
+        AUU: "Isoleucine (Ile)", AUC: "Isoleucine (Ile)", AUA: "Isoleucine (Ile)",
+        AUG: "Methionine (Met) — START",
+        GUU: "Valine (Val)", GUC: "Valine (Val)", GUA: "Valine (Val)", GUG: "Valine (Val)",
+        UCU: "Serine (Ser)", UCC: "Serine (Ser)", UCA: "Serine (Ser)", UCG: "Serine (Ser)",
+        CCU: "Proline (Pro)", CCC: "Proline (Pro)", CCA: "Proline (Pro)", CCG: "Proline (Pro)",
+        ACU: "Threonine (Thr)", ACC: "Threonine (Thr)", ACA: "Threonine (Thr)", ACG: "Threonine (Thr)",
+        GCU: "Alanine (Ala)", GCC: "Alanine (Ala)", GCA: "Alanine (Ala)", GCG: "Alanine (Ala)",
+        UAU: "Tyrosine (Tyr)", UAC: "Tyrosine (Tyr)",
+        UAA: "STOP (No amino acid)", UAG: "STOP (No amino acid)",
+        CAU: "Histidine (His)", CAC: "Histidine (His)",
+        CAA: "Glutamine (Gln)", CAG: "Glutamine (Gln)",
+        AAU: "Asparagine (Asn)", AAC: "Asparagine (Asn)",
+        AAA: "Lysine (Lys)", AAG: "Lysine (Lys)",
+        GAU: "Aspartic acid (Asp)", GAC: "Aspartic acid (Asp)",
+        GAA: "Glutamic acid (Glu)", GAG: "Glutamic acid (Glu)",
+        UGU: "Cysteine (Cys)", UGC: "Cysteine (Cys)",
+        UGA: "STOP (No amino acid)",
+        UGG: "Tryptophan (Trp)",
+        CGU: "Arginine (Arg)", CGC: "Arginine (Arg)", CGA: "Arginine (Arg)", CGG: "Arginine (Arg)",
+        AGU: "Serine (Ser)", AGC: "Serine (Ser)",
+        AGA: "Arginine (Arg)", AGG: "Arginine (Arg)",
+        GGU: "Glycine (Gly)", GGC: "Glycine (Gly)", GGA: "Glycine (Gly)", GGG: "Glycine (Gly)"
+      };
+
+      const STOP_CODONS = new Set(["UAA", "UAG", "UGA"]);
+
+      /* =========================================================
+         3. BATCH QUIZ BANK (30 ITEMS ACROSS ALL 5 TYPES)
+         ========================================================= */
+      const QUIZ_BANK = [
+        {
+          id: "q1",
+          module: "disorders",
+          conceptId: "inherited-vs-denovo",
+          type: "mcq",
+          typeLabel: "Exam Trap MCQ",
+          isTrap: true,
+          prompt: "A child is diagnosed with achondroplasia due to a confirmed FGFR3 mutation, yet neither biological parent carries the variant. Which classification is most accurate?",
+          options: [
+            "Genetic disorder arising from a de novo mutation (not inherited from parents)",
+            "Non-genetic congenital disorder because both parents are unaffected",
+            "Multifactorial disorder caused only by environmental exposure",
+            "Autosomal recessive carrier state inherited from both parents"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Genetic disorder arising from a de novo mutation (not inherited from parents)",
+          explanation: "Achondroplasia (FGFR3) commonly arises from a spontaneous de novo germline mutation. Every inherited disorder is genetic, but de novo genetic disorders are not inherited from affected parents.",
+          examTrap: "Genetic vs. Inherited: 'Genetic' refers to DNA causation, whereas 'inherited' specifically means transmitted from parent(s)."
+        },
+        {
+          id: "q2",
+          module: "disorders",
+          conceptId: "mendelian-inheritance",
+          type: "probability",
+          typeLabel: "Inheritance Probability",
+          isTrap: true,
+          prompt: "Two unaffected carrier parents (Aa × Aa) for cystic fibrosis (CFTR, autosomal recessive) plan a pregnancy. What are the exact Mendelian offspring probabilities?",
+          options: [
+            "25% affected (aa), 50% carrier (Aa), 25% unaffected non-carrier (AA)",
+            "50% affected (aa), 50% carrier (Aa), 0% unaffected non-carrier (AA)",
+            "25% affected (aa), 25% carrier (Aa), 50% unaffected non-carrier (AA)",
+            "75% affected (Aa/aa), 25% unaffected non-carrier (AA)"
+          ],
+          correctIndex: 0,
+          correctDisplay: "25% affected (aa), 50% carrier (Aa), 25% unaffected non-carrier (AA)",
+          explanation: "Crossing Aa × Aa yields 1 AA (25% unaffected non-carrier) : 2 Aa (50% carrier) : 1 aa (25% affected).",
+          examTrap: "Do not confuse the 50% autosomal recessive carrier fraction (Aa in Aa × Aa) with the 50% affected risk in autosomal dominant Hh × hh crosses."
+        },
+        {
+          id: "q3",
+          module: "disorders",
+          conceptId: "mendelian-inheritance",
+          type: "probability",
+          typeLabel: "Inheritance Probability",
+          isTrap: false,
+          prompt: "One parent has Huntington disease (heterozygous Hh, autosomal dominant, HTT) and the other parent is unaffected (hh). What percentage of their children are expected to inherit the disease allele?",
+          options: [
+            "50% (Hh affected) and 50% (hh unaffected)",
+            "25% (Hh affected) and 75% (hh unaffected)",
+            "100% affected because dominant alleles always transmit",
+            "25% affected, 50% unaffected carriers, 25% non-carriers"
+          ],
+          correctIndex: 0,
+          correctDisplay: "50% (Hh affected) and 50% (hh unaffected)",
+          explanation: "An Hh × hh cross produces 50% Hh (affected) and 50% hh (unaffected). Autosomal dominant conditions do not have silent recessive 'carriers' in the classic Aa sense.",
+          examTrap: ""
+        },
+        {
+          id: "q4",
+          module: "disorders",
+          conceptId: "mendelian-inheritance",
+          type: "mcq",
+          typeLabel: "Single-Gene Concept",
+          isTrap: false,
+          prompt: "Which pair of conditions exemplifies X-linked inheritance where hemizygous XY males express the phenotype from a single altered X-linked allele?",
+          options: [
+            "Hemophilia A (F8) and Duchenne muscular dystrophy (DMD)",
+            "Huntington disease (HTT) and achondroplasia (FGFR3)",
+            "Cystic fibrosis (CFTR) and sickle cell disease (HBB)",
+            "Type 2 diabetes and hypertension"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Hemophilia A (F8) and Duchenne muscular dystrophy (DMD)",
+          explanation: "F8 (hemophilia A) and DMD (Duchenne muscular dystrophy) are classic X-linked single-gene disorders; males carry one X chromosome (hemizygous XY).",
+          examTrap: ""
+        },
+        {
+          id: "q5",
+          module: "disorders",
+          conceptId: "penetrance-expressivity",
+          type: "mcq",
+          typeLabel: "Exam Trap MCQ",
+          isTrap: true,
+          prompt: "Several relatives carry the exact same disease-causing genotype, yet one has mild symptoms while another has severe clinical manifestations. Which term describes this difference in severity?",
+          options: [
+            "Variable expressivity",
+            "Incomplete penetrance",
+            "Chromosomal nondisjunction",
+            "Wobble base pairing"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Variable expressivity",
+          explanation: "Expressivity measures the degree/severity of clinical features among affected individuals sharing a genotype, whereas penetrance measures the proportion of genotype carriers who manifest any phenotype at all.",
+          examTrap: "Penetrance vs. Expressivity: Penetrance = all-or-none frequency across carriers; Expressivity = range of severity in affected carriers."
+        },
+        {
+          id: "q6",
+          module: "disorders",
+          conceptId: "gene-mutations",
+          type: "mcq",
+          typeLabel: "Exam Trap MCQ",
+          isTrap: true,
+          prompt: "Why does deleting a single nucleotide inside a coding exon typically cause a much more drastic protein defect than a single-base substitution?",
+          options: [
+            "A 1-base deletion is not a multiple of 3, causing a frameshift that alters every downstream codon",
+            "A 1-base deletion converts the DNA template strand into 5'->3' polarity",
+            "Single-base substitutions can never change an amino acid",
+            "Deletions automatically produce trisomy 21"
+          ],
+          correctIndex: 0,
+          correctDisplay: "A 1-base deletion is not a multiple of 3, causing a frameshift that alters every downstream codon",
+          explanation: "Insertions or deletions not divisible by 3 shift the triplet reading frame (frameshift mutation), altering all downstream codons and often introducing a premature stop codon.",
+          examTrap: "Frameshift vs. Point Mutation: A point substitution modifies at most one codon; a non-multiple-of-3 indel shifts the entire reading frame downstream."
+        },
+        {
+          id: "q7",
+          module: "disorders",
+          conceptId: "numerical-aneuploidy",
+          type: "short-answer",
+          typeLabel: "Short-Answer Recall",
+          isTrap: false,
+          prompt: "Write the standard cytogenetic chromosome notation for Turner syndrome (monosomy X) and Klinefelter syndrome (both notations, e.g., 45,X and 47,XXY).",
+          acceptedAnswers: ["45,X and 47,XXY", "45,X / 47,XXY", "45,X, 47,XXY", "45,X 47,XXY"],
+          validator: function (val) {
+            const clean = val.toUpperCase().replace(/\s+/g, "");
+            return clean.includes("45,X") && clean.includes("47,XXY");
+          },
+          correctDisplay: "45,X (Turner syndrome) and 47,XXY (Klinefelter syndrome)",
+          explanation: "Nondisjunction of sex chromosomes produces Turner syndrome (45,X — missing one sex chromosome) and Klinefelter syndrome (47,XXY — one extra X chromosome).",
+          examTrap: "Remember total chromosome counts: Turner = 45,X (monosomy); Klinefelter = 47,XXY."
+        },
+        {
+          id: "q8",
+          module: "disorders",
+          conceptId: "structural-rearrangements",
+          type: "mcq",
+          typeLabel: "Cytogenetics Concept",
+          isTrap: false,
+          prompt: "A chromosome undergoes two breaks and the intervening segment flips 180 degrees before rejoining the same chromosome. What structural rearrangement occurred?",
+          options: [
+            "Inversion",
+            "Translocation",
+            "Duplication",
+            "Nondisjunction"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Inversion",
+          explanation: "An inversion reverses a segment 180 degrees within the same chromosome. Translocation exchanges segments between non-homologous chromosomes.",
+          examTrap: ""
+        },
+        {
+          id: "q9",
+          module: "disorders",
+          conceptId: "multifactorial-disorders",
+          type: "mcq",
+          typeLabel: "Classification MCQ",
+          isTrap: false,
+          prompt: "Which group consists solely of multifactorial disorders driven by multiple genes interacting with environmental factors?",
+          options: [
+            "Type 2 diabetes, hypertension, congenital heart defects, and some cancers",
+            "Sickle cell disease (HBB), cystic fibrosis (CFTR), and PAH deficiency",
+            "Down syndrome (Trisomy 21), Edwards syndrome (Trisomy 18), and Patau syndrome (Trisomy 13)",
+            "Hemophilia A (F8) and Duchenne muscular dystrophy (DMD)"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Type 2 diabetes, hypertension, congenital heart defects, and some cancers",
+          explanation: "Multifactorial disorders reflect polygenic susceptibility plus environmental triggers, unlike single-gene Mendelian or whole-chromosome aneuploidy disorders.",
+          examTrap: ""
+        },
+        {
+          id: "q10",
+          module: "lab",
+          conceptId: "lab-karyotyping",
+          type: "lab-scenario",
+          typeLabel: "Lab-Selection Scenario",
+          isTrap: true,
+          prompt: "A newborn presents with clinical features suggestive of Edwards syndrome (Trisomy 18). Which test pairs homologous chromosomes by size, banding pattern, and centromere position during metaphase to confirm whole-chromosome trisomy?",
+          options: [
+            "Karyotyping",
+            "RT-PCR converting mRNA to cDNA",
+            "DNA ligase restriction assay",
+            "Single-codon DNA sequencing alone"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Karyotyping",
+          explanation: "Karyotyping arrests dividing cells in metaphase and organizes homologous pairs by size, banding pattern, and centromere position to detect numerical aneuploidies (T21, T18, T13, 45,X, 47,XXY) and large structural changes.",
+          examTrap: "Karyotyping requires dividing cells in metaphase and cannot detect single-nucleotide mutations."
+        },
+        {
+          id: "q11",
+          module: "lab",
+          conceptId: "lab-fish",
+          type: "lab-scenario",
+          typeLabel: "Lab-Selection Scenario",
+          isTrap: true,
+          prompt: "A clinician needs rapid detection of a specific targeted chromosome locus without waiting for cells to divide into metaphase. Which assay uses fluorescent probes and works on interphase nuclei?",
+          options: [
+            "FISH (Fluorescence In Situ Hybridization)",
+            "Conventional metaphase karyotyping",
+            "Bacterial plasmid transformation",
+            "Spliceosome intron excision"
+          ],
+          correctIndex: 0,
+          correctDisplay: "FISH (Fluorescence In Situ Hybridization)",
+          explanation: "FISH hybridizes fluorescent DNA probes directly to complementary sequences in either metaphase chromosomes or non-dividing interphase nuclei.",
+          examTrap: "FISH Targeted Limitation: FISH only evaluates the exact locus targeted by the chosen fluorescent probe—it does not provide a genome-wide scan."
+        },
+        {
+          id: "q12",
+          module: "lab",
+          conceptId: "lab-dna-assays",
+          type: "lab-scenario",
+          typeLabel: "Lab-Selection Scenario",
+          isTrap: false,
+          prompt: "A patient has a normal karyotype, but the physician suspects submicroscopic chromosomal copy-number gains or losses across the genome. Which molecular cytogenetic assay is best suited?",
+          options: [
+            "Chromosomal microarray (CMA)",
+            "RT-PCR for cDNA synthesis",
+            "Restriction enzyme blunt-end digestion",
+            "Metaphase G-band karyotyping repeat"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Chromosomal microarray (CMA)",
+          explanation: "Chromosomal microarray detects genome-wide copy-number gains (duplications) and losses (deletions) that fall below the resolution of light-microscopy karyotyping.",
+          examTrap: ""
+        },
+        {
+          id: "q13",
+          module: "lab",
+          conceptId: "lab-rna-assays",
+          type: "lab-scenario",
+          typeLabel: "Lab-Selection Scenario",
+          isTrap: false,
+          prompt: "A lab technologist wants to convert patient mRNA into complementary DNA (cDNA) and then quantify transcript abundance in real time. Which workflow matches this goal?",
+          options: [
+            "RT-PCR (for cDNA synthesis) coupled with qPCR (for real-time quantification)",
+            "Karyotyping followed by metaphase arrest",
+            "Blunt-end plasmid ligation without reverse transcription",
+            "FISH on genomic DNA without RNA extraction"
+          ],
+          correctIndex: 0,
+          correctDisplay: "RT-PCR (for cDNA synthesis) coupled with qPCR (for real-time quantification)",
+          explanation: "RT-PCR uses reverse transcriptase to generate cDNA from RNA; qPCR quantifies target amplification in real time. RNA sequencing can additionally profile transcriptome splicing.",
+          examTrap: ""
+        },
+        {
+          id: "q14",
+          module: "lab",
+          conceptId: "lab-qa-controls",
+          type: "lab-scenario",
+          typeLabel: "Lab QA Scenario",
+          isTrap: true,
+          prompt: "During a diagnostic PCR run for CFTR, the patient sample amplifies, the positive control amplifies, and the negative (no-template) control ALSO shows a positive amplification curve. What should the MedTech do?",
+          options: [
+            "Reject/invalidate the run due to suspected reagent or workspace contamination and repeat with fresh controls",
+            "Report the patient result as positive because the positive control worked",
+            "Report the patient result as negative to be conservative",
+            "Re-score the run as an autosomal dominant inheritance pattern"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Reject/invalidate the run due to suspected reagent or workspace contamination and repeat with fresh controls",
+          explanation: "Quality assurance requires negative/no-template controls to remain negative. Amplification in a negative control signals contamination and invalidates patient reporting.",
+          examTrap: "Never release patient results from a run with failed negative controls, even if the positive control passed."
+        },
+        {
+          id: "q15",
+          module: "rdna",
+          conceptId: "ge-vs-rdna",
+          type: "mcq",
+          typeLabel: "Exam Trap MCQ",
+          isTrap: true,
+          prompt: "How does recombinant DNA (rDNA) technology differ from the broader term 'genetic engineering'?",
+          options: [
+            "Genetic engineering is the broad deliberate modification of DNA, whereas rDNA specifically joins DNA from different sources",
+            "rDNA only applies to human karyotyping, whereas genetic engineering only applies to ribosomes",
+            "Genetic engineering uses DNA ligase, whereas rDNA cannot use restriction enzymes",
+            "They refer exclusively to eukaryotic mRNA 5' capping"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Genetic engineering is the broad deliberate modification of DNA, whereas rDNA specifically joins DNA from different sources",
+          explanation: "Genetic engineering encompasses deliberate genetic modification broadly; recombinant DNA technology is the specific method of combining DNA segments from distinct sources (e.g., human gene + plasmid).",
+          examTrap: "Genetic Engineering vs. rDNA: rDNA is a specific DNA-joining methodology inside the broader field of genetic engineering."
+        },
+        {
+          id: "q16",
+          module: "rdna",
+          conceptId: "rdna-enzymes",
+          type: "mcq",
+          typeLabel: "rDNA Enzymology",
+          isTrap: true,
+          prompt: "In recombinant DNA cloning, what are the distinct roles of restriction enzymes ('molecular scissors') and DNA ligase?",
+          options: [
+            "Restriction enzymes cut DNA at specific sequences (producing sticky or blunt ends); DNA ligase covalently seals the DNA backbones together",
+            "DNA ligase cuts sticky ends; restriction enzymes covalently join plasmids to host chromosomes",
+            "Restriction enzymes synthesize 5'->3' mRNA; DNA ligase translates codons at the ribosome",
+            "Both enzymes cut DNA indiscriminately without forming covalent bonds"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Restriction enzymes cut DNA at specific sequences (producing sticky or blunt ends); DNA ligase covalently seals the DNA backbones together",
+          explanation: "Restriction enzymes cleave DNA at recognition sites creating staggered sticky ends or flush blunt ends; DNA ligase forms phosphodiester bonds to permanently join the insert and vector.",
+          examTrap: "Sticky ends only base-pair weakly via hydrogen bonds—DNA ligase is mandatory to seal the sugar-phosphate backbone."
+        },
+        {
+          id: "q17",
+          module: "rdna",
+          conceptId: "plasmid-vs-vector",
+          type: "mcq",
+          typeLabel: "Exam Trap MCQ",
+          isTrap: true,
+          prompt: "Which statement accurately distinguishes a plasmid from a vector in recombinant DNA technology?",
+          options: [
+            "A plasmid is a small circular bacterial DNA molecule; a vector is any carrier DNA vehicle used to deliver foreign DNA into a host cell (plasmids are commonly used as vectors)",
+            "A vector is an enzyme that cuts DNA, while a plasmid is a ribosomal subunit",
+            "Plasmids exist only in human nuclei, whereas vectors exist only in ribosomes",
+            "Vectors can never carry selectable markers, whereas plasmids lack DNA"
+          ],
+          correctIndex: 0,
+          correctDisplay: "A plasmid is a small circular bacterial DNA molecule; a vector is any carrier DNA vehicle used to deliver foreign DNA into a host cell",
+          explanation: "Plasmid describes the circular extrachromosomal DNA structure; vector describes the functional role of carrying recombinant DNA into a host cell for transformation, selection, and expression.",
+          examTrap: "Plasmid vs. Vector: Plasmid = structural circular DNA; Vector = functional delivery vehicle."
+        },
+        {
+          id: "q18",
+          module: "rdna",
+          conceptId: "rdna-5steps",
+          type: "short-answer",
+          typeLabel: "Workflow Ordering",
+          isTrap: false,
+          prompt: "Name the 5 ordered steps of the recombinant DNA workflow (gene identification, DNA cutting, DNA joining, transformation, selection & expression).",
+          acceptedAnswers: ["gene identification, DNA cutting, DNA joining, transformation, selection and expression"],
+          validator: function (val) {
+            const s = val.toLowerCase();
+            const i1 = s.indexOf("ident");
+            const i2 = s.indexOf("cut");
+            const i3 = s.indexOf("join");
+            const i4 = s.indexOf("transform");
+            const i5 = s.indexOf("select");
+            return i1 >= 0 && i2 > i1 && i3 > i2 && i4 > i3 && i5 > i4;
+          },
+          correctDisplay: "1. Gene identification -> 2. DNA cutting -> 3. DNA joining -> 4. Transformation -> 5. Selection & expression",
+          explanation: "The 5-step rDNA workflow moves sequentially: (1) Gene identification, (2) DNA cutting with restriction enzymes, (3) DNA joining with DNA ligase, (4) Transformation into host cells, and (5) Selection & expression.",
+          examTrap: ""
+        },
+        {
+          id: "q19",
+          module: "rdna",
+          conceptId: "rdna-applications",
+          type: "mcq",
+          typeLabel: "Medical Applications",
+          isTrap: false,
+          prompt: "Which set lists the four medical applications of recombinant DNA technology covered in our Cytogenetics module?",
+          options: [
+            "Human insulin, human growth hormone, recombinant clotting factors, and recombinant vaccine antigens",
+            "Metaphase karyotyping, FISH probes, amniocentesis needles, and G-banding dye",
+            "Ribosomal A/P/E sites, 5' 7-methylguanosine caps, introns, and poly-A tails",
+            "Trisomy 21, Trisomy 18, Trisomy 13, and Turner syndrome"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Human insulin, human growth hormone, recombinant clotting factors, and recombinant vaccine antigens",
+          explanation: "Recombinant DNA technology produces therapeutic human insulin, human growth hormone, recombinant clotting factors, and recombinant vaccine antigens.",
+          examTrap: ""
+        },
+        {
+          id: "q20",
+          module: "rdna",
+          conceptId: "rdna-safety-ethics",
+          type: "mcq",
+          typeLabel: "Limitations & Safety",
+          isTrap: true,
+          prompt: "Why is an unprocessed human genomic gene containing introns difficult to express directly in a bacterial host cell?",
+          options: [
+            "Bacterial hosts lack eukaryotic spliceosomes to excise introns from pre-mRNA",
+            "Bacteria cannot perform translation because they lack ribosomes",
+            "Bacterial plasmids cannot be cut by restriction enzymes",
+            "Human DNA uses uracil instead of thymine"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Bacterial hosts lack eukaryotic spliceosomes to excise introns from pre-mRNA",
+          explanation: "A key limitation of bacterial rDNA expression systems is the absence of eukaryotic intron splicing and certain post-translational processing pathways, alongside biosafety and ethical containment considerations.",
+          examTrap: "Remember rDNA host limitations: prokaryotes lack spliceosomes, so intron-containing genomic DNA fails to yield the correct mature protein in bacteria."
+        },
+        {
+          id: "q21",
+          module: "txtl",
+          conceptId: "tx-strands-direction",
+          type: "sequence",
+          typeLabel: "Sequence & Directionality",
+          isTrap: true,
+          prompt: "Given the lecture DNA template strand 3'-TAC GGA CTT ACT-5', what is the exact synthesized mRNA transcript (including 5'/3' polarity)?",
+          acceptedAnswers: ["5'-AUG CCU GAA UGA-3'", "5'-AUGCCUGAAUGA-3'", "AUG CCU GAA UGA", "AUGCCUGAAUGA"],
+          validator: function (val) {
+            const cleaned = val.toUpperCase().replace(/5'|3'|-|\s+|->|→/g, "");
+            if (cleaned !== "AUGCCUGAAUGA") return false;
+            if (val.includes("3'") && val.includes("5'")) {
+              return val.indexOf("5'") < val.indexOf("3'");
+            }
+            return true;
+          },
+          correctDisplay: "5'-AUG CCU GAA UGA-3'",
+          explanation: "Reading the 3'-TAC GGA CTT ACT-5' template strand 3'->5' with A->U, T->A, C->G, G->C yields 5'-AUG CCU GAA UGA-3'.",
+          examTrap: "Template vs. Coding Direction: RNA synthesis is ALWAYS 5'->3' antiparallel to the 3'->5' template strand."
+        },
+        {
+          id: "q22",
+          module: "txtl",
+          conceptId: "tx-strands-direction",
+          type: "sequence",
+          typeLabel: "Sequence & Directionality",
+          isTrap: true,
+          prompt: "A DNA CODING strand reads 5'-ATG CCT GAA TGA-3'. What is the matching 5'->3' mRNA sequence?",
+          options: [
+            "5'-AUG CCU GAA UGA-3' (same sequence & polarity as coding strand, with T replaced by U)",
+            "5'-UAC GGA CUU ACU-3' (complement of the coding strand)",
+            "3'-AUG CCU GAA UGA-5'",
+            "5'-AGT TCA GGT CAT-3'"
+          ],
+          correctIndex: 0,
+          correctDisplay: "5'-AUG CCU GAA UGA-3'",
+          explanation: "Because the 5'->3' coding strand is complementary to the 3'->5' template strand, mRNA has the exact same 5'->3' sequence as the coding strand with U replacing T.",
+          examTrap: "Never complement the coding strand! Only the template strand (3'->5') is complemented during transcription."
+        },
+        {
+          id: "q23",
+          module: "txtl",
+          conceptId: "tx-stages-prok-euk",
+          type: "mcq",
+          typeLabel: "Prokaryote vs. Eukaryote",
+          isTrap: true,
+          prompt: "Which feature distinguishes transcription and translation in prokaryotes from eukaryotes?",
+          options: [
+            "In prokaryotes, transcription and translation are coupled in the cytoplasm; in eukaryotes, nuclear transcription and pre-mRNA processing precede cytoplasmic translation",
+            "Prokaryotes splice out introns with a nuclear spliceosome before translation",
+            "Eukaryotes synthesize mRNA in the 3'->5' direction while prokaryotes synthesize 5'->3'",
+            "Prokaryotes add a 5' 7-methylguanosine cap and 3' poly-A tail"
+          ],
+          correctIndex: 0,
+          correctDisplay: "In prokaryotes, transcription and translation are coupled in the cytoplasm; in eukaryotes, nuclear transcription and pre-mRNA processing precede cytoplasmic translation",
+          explanation: "Prokaryotes lack a nuclear envelope, allowing ribosomes to translate mRNA while transcription is still occurring. Eukaryotes separate nuclear transcription/capping/splicing/polyadenylation from cytoplasmic translation.",
+          examTrap: ""
+        },
+        {
+          id: "q24",
+          module: "txtl",
+          conceptId: "tx-splicing",
+          type: "mcq",
+          typeLabel: "RNA Processing MCQ",
+          isTrap: false,
+          prompt: "Which set of modifications converts eukaryotic pre-mRNA into mature mRNA ready for translation, and how can one gene yield multiple protein isoforms?",
+          options: [
+            "5' 7-methylguanosine cap, 3' poly-A tail, spliceosome removal of introns (joining exons), plus alternative splicing for multiple isoforms",
+            "DNA ligase joining of sticky ends and plasmid transformation",
+            "3' 7-methylguanosine cap, 5' poly-A tail, and removal of exons",
+            "Reverse transcription into cDNA inside the ribosome A site"
+          ],
+          correctIndex: 0,
+          correctDisplay: "5' 7-methylguanosine cap, 3' poly-A tail, spliceosome removal of introns (joining exons), plus alternative splicing",
+          explanation: "Eukaryotic pre-mRNA receives a 5' 7-methylguanosine cap, a 3' poly-A tail, and spliceosome-mediated intron excision/exon joining. Alternative splicing joins different exon sets to produce distinct protein isoforms.",
+          examTrap: ""
+        },
+        {
+          id: "q25",
+          module: "txtl",
+          conceptId: "genetic-code",
+          type: "short-answer",
+          typeLabel: "Short-Answer Recall",
+          isTrap: true,
+          prompt: "Out of the 64 genetic code codons, how many encode amino acids, what is the start codon (and its amino acid), and what are the 3 stop codons?",
+          acceptedAnswers: ["61 amino acids, AUG methionine, UAA UAG UGA"],
+          validator: function (val) {
+            const u = val.toUpperCase();
+            return u.includes("61") && u.includes("AUG") && u.includes("METHIONINE") && u.includes("UAA") && u.includes("UAG") && u.includes("UGA");
+          },
+          correctDisplay: "61 sense codons (amino acids); Start: AUG (Methionine); 3 Stop codons: UAA, UAG, UGA",
+          explanation: "The 64-codon table comprises 61 codons specifying amino acids (beginning with AUG = Methionine) and 3 stop codons (UAA, UAG, UGA) that terminate translation without adding an amino acid.",
+          examTrap: "61 (not 64) codons specify amino acids because UAA, UAG, and UGA are stop signals."
+        },
+        {
+          id: "q26",
+          module: "txtl",
+          conceptId: "trna-wobble",
+          type: "sequence",
+          typeLabel: "Sequence & Directionality",
+          isTrap: true,
+          prompt: "For the mRNA start codon 5'-AUG-3', what is the antiparallel tRNA anticodon (write with 3'/5' polarity)?",
+          acceptedAnswers: ["3'-UAC-5'", "3'-UAC-5", "3'UAC5'", "UAC"],
+          validator: function (val) {
+            const s = val.toUpperCase().replace(/\s+/g, "");
+            if (s === "3'-UAC-5'" || s === "3'UAC5'" || s === "3-UAC-5") return true;
+            return s.replace(/3'|5'|-/g, "") === "UAC" && s.indexOf("3'") < s.indexOf("5'");
+          },
+          correctDisplay: "3'-UAC-5'",
+          explanation: "Codon–anticodon pairing is antiparallel: mRNA 5'-AUG-3' pairs base-for-base with tRNA anticodon 3'-UAC-5'. At the 3rd codon position, wobble base pairing provides flexibility.",
+          examTrap: "Polarity trap: Writing 5'-UAC-3' reverses the antiparallel direction; the anticodon reads 3'-UAC-5' against 5'-AUG-3' (or 5'-CAU-3' if written 5'->3')."
+        },
+        {
+          id: "q27",
+          module: "txtl",
+          conceptId: "tl-ribosome",
+          type: "mcq",
+          typeLabel: "Ribosome Mechanics",
+          isTrap: false,
+          prompt: "During translation elongation, what is the correct functional match for the ribosomal A, P, and E sites?",
+          options: [
+            "A = incoming aminoacyl-tRNA; P = peptidyl-tRNA holding the growing chain; E = exit site for uncharged tRNA",
+            "A = anticodon synthesis; P = poly-A tailing; E = exon splicing",
+            "A = exit site; P = incoming aminoacyl-tRNA; E = elongation stop site",
+            "A = small subunit DNA binding; P = plasmid replication; E = enzyme cleavage"
+          ],
+          correctIndex: 0,
+          correctDisplay: "A = incoming aminoacyl-tRNA; P = peptidyl-tRNA holding the growing chain; E = exit site for uncharged tRNA",
+          explanation: "The small subunit aligns mRNA and tRNA while the large subunit forms peptide bonds across A (aminoacyl), P (peptidyl), and E (exit) sites.",
+          examTrap: ""
+        },
+        {
+          id: "q28",
+          module: "txtl",
+          conceptId: "protein-structure",
+          type: "mcq",
+          typeLabel: "Protein Folding",
+          isTrap: false,
+          prompt: "Which level of protein structure represents the assembly of multiple folded polypeptide subunits into one functional complex?",
+          options: [
+            "Quaternary structure",
+            "Primary structure",
+            "Secondary structure",
+            "Tertiary structure"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Quaternary structure",
+          explanation: "Primary = linear amino acid sequence; Secondary = local backbone H-bonded folding; Tertiary = 3D fold of one polypeptide; Quaternary = multi-subunit assembly.",
+          examTrap: ""
+        },
+        {
+          id: "q29",
+          module: "txtl",
+          conceptId: "clinical-hbb",
+          type: "mcq",
+          typeLabel: "Clinical Case MCQ",
+          isTrap: true,
+          prompt: "How do the molecular defects in sickle cell disease and beta-thalassemia differ even though both affect the HBB gene?",
+          options: [
+            "Sickle cell disease substitutes amino acid 6 (glutamic acid -> valine, forming HbS); beta-thalassemia commonly involves HBB splice-site variants that disrupt normal mRNA splicing",
+            "Sickle cell disease is caused by Trisomy 18, whereas beta-thalassemia is caused by 45,X",
+            "Sickle cell disease is a splice-site defect, whereas beta-thalassemia is an X-linked F8 deficiency",
+            "Beta-thalassemia alters HBB amino acid 6 from valine to methionine"
+          ],
+          correctIndex: 0,
+          correctDisplay: "Sickle cell disease: HBB codon 6 Glu -> Val (HbS); Beta-thalassemia: HBB splice-site variants disrupting splicing",
+          explanation: "Both disorders involve HBB: sickle cell disease is a specific missense substitution at amino acid 6 (Glu -> Val producing HbS), whereas beta-thalassemia illustrates splice-site variants impairing pre-mRNA splicing.",
+          examTrap: "Same gene (HBB), different Central Dogma mechanism: missense coding change vs. pre-mRNA splice-site defect."
+        },
+        {
+          id: "q30",
+          module: "txtl",
+          conceptId: "trna-wobble",
+          type: "sequence",
+          typeLabel: "Translation Count",
+          isTrap: true,
+          prompt: "For the lecture mRNA 5'-AUG CCU GAA UGA-3', how many amino acids are incorporated into the polypeptide before translation terminates?",
+          options: [
+            "3 amino acids (Met - Pro - Glu); UGA is a stop codon and adds no amino acid",
+            "4 amino acids because there are 4 triplet codons",
+            "12 amino acids, one per nucleotide",
+            "2 amino acids because AUG is never translated"
+          ],
+          correctIndex: 0,
+          correctDisplay: "3 amino acids (Met - Pro - Glu); UGA is a stop codon",
+          explanation: "AUG (Methionine), CCU (Proline), and GAA (Glutamic acid) encode 3 amino acids; the fourth triplet, UGA, is a stop codon that terminates translation without adding an amino acid.",
+          examTrap: "Stop codons (UAA, UAG, UGA) terminate translation and do NOT count as an amino acid."
+        }
+      ];
+
+      /* =========================================================
+         4. APPLICATION STATE & SAFE PERSISTENCE
+         ========================================================= */
+      const STORAGE_KEY = "cytogen3d_state_v1";
+      const DEFAULT_STATE = {
+        activeTab: "explorer",
+        stageCollapsed: false,
+        moduleFilter: "all",
+        examTrapsOnly: false,
+        searchQuery: "",
+        reviewedIds: [],
+        weakSpotIds: [],
+        quizTotalAnswered: 0,
+        quizTotalCorrect: 0
+      };
+
+      function loadState() {
+        try {
+          const raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+          if (!raw) return Object.assign({}, DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, DEFAULT_STATE, parsed, {
+            reviewedIds: Array.isArray(parsed.reviewedIds) ? parsed.reviewedIds : [],
+            weakSpotIds: Array.isArray(parsed.weakSpotIds) ? parsed.weakSpotIds : []
+          });
+        } catch (_err) {
+          return Object.assign({}, DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          }
+        } catch (_err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      const appState = loadState();
+
+      /* =========================================================
+         5. 3D STAGE METADATA & DUAL RENDERER (THREE.JS + 2D 3D-PROJECTION FALLBACK)
+         ========================================================= */
+      const STAGE_PRESETS = {
+        "tx-tl": {
+          label: "DNA / Tx & Tl",
+          steps: [
+            {
+              short: "1. Double Helix",
+              title: "DNA Double Helix (Antiparallel Template & Coding Strands)",
+              desc: "Template 3'-TAC GGA CTT ACT-5' pairs antiparallel with coding 5'-ATG CCT GAA TGA-3' via complementary A-T and C-G base pairs."
+            },
+            {
+              short: "2. Transcription",
+              title: "5'->3' Transcription Bubble (A->U, T->A, C->G, G->C)",
+              desc: "RNA polymerase reads the 3'->5' DNA template strand to synthesize 5'-AUG CCU GAA UGA-3' through initiation, elongation, and termination."
+            },
+            {
+              short: "3. Pre-mRNA Splicing",
+              title: "Eukaryotic Pre-mRNA Processing & Spliceosome",
+              desc: "Pre-mRNA receives a 5' 7-methylguanosine cap and 3' poly-A tail while the spliceosome excises introns and ligates exons (alternative splicing produces multiple isoforms)."
+            },
+            {
+              short: "4. Ribosome A/P/E",
+              title: "Ribosome Translation (Small & Large Subunits, A/P/E Sites)",
+              desc: "mRNA 5'-AUG CCU GAA UGA-3' moves through the ribosome: initiator tRNA 3'-UAC-5' pairs with AUG at the P site, incoming tRNA enters A, uncharged tRNA exits E, and UGA stops synthesis."
+            }
+          ]
+        },
+        "chrom": {
+          label: "Chromosomes / Karyotype",
+          steps: [
+            {
+              short: "Normal Pair",
+              title: "Normal Metaphase Homologous Pair",
+              desc: "Karyotyping aligns metaphase homologous pairs by overall size, G-banding pattern, and centromere position."
+            },
+            {
+              short: "Trisomy 21/18/13",
+              title: "Autosomal Trisomy (Down T21, Edwards T18, Patau T13)",
+              desc: "Meiotic nondisjunction results in 3 copies of an autosome instead of 2 (shown as 3 banded homologs)."
+            },
+            {
+              short: "Turner 45,X",
+              title: "Monosomy X — Turner Syndrome (45,X)",
+              desc: "Nondisjunction leaves a single X chromosome without a second sex chromosome partner (total 45 chromosomes)."
+            },
+            {
+              short: "Klinefelter 47,XXY",
+              title: "Klinefelter Syndrome (47,XXY)",
+              desc: "Presence of two X chromosomes plus one Y chromosome (47 chromosomes total) following nondisjunction."
+            },
+            {
+              short: "Del / Dup",
+              title: "Structural: Deletion vs. Duplication",
+              desc: "Left: Deletion removes a banded chromosomal segment. Right: Duplication repeats an extra amber copy of a segment."
+            },
+            {
+              short: "Inv / Trans",
+              title: "Structural: Inversion (180°) vs. Translocation",
+              desc: "Left: Inversion flips an internal segment 180°. Right: Translocation exchanges segments between non-homologous chromosomes."
+            }
+          ]
+        },
+        "rdna": {
+          label: "Recombinant DNA",
+          steps: [
+            {
+              short: "1. Gene ID",
+              title: "Step 1: Gene Identification (Target Gene & Plasmid Vector)",
+              desc: "Identify the target human insulin coding sequence (amber) alongside the circular bacterial plasmid vector (cyan)."
+            },
+            {
+              short: "2. Cut (Sticky/Blunt)",
+              title: "Step 2: DNA Cutting with Restriction Enzymes ('Molecular Scissors')",
+              desc: "Restriction enzymes cleave both vector and insert—producing complementary staggered sticky overhangs (default) or flush blunt ends."
+            },
+            {
+              short: "3. DNA Joining",
+              title: "Step 3: Annealing & Covalent Sealing by DNA Ligase",
+              desc: "The target gene inserts into the open plasmid and DNA ligase seals the sugar-phosphate backbone into a recombinant plasmid."
+            },
+            {
+              short: "4. Transformation",
+              title: "Step 4: Transformation into Bacterial Host Cell",
+              desc: "The recombinant plasmid vector enters a bacterial host cell capable of replicating and maintaining the construct."
+            },
+            {
+              short: "5. Select & Express",
+              title: "Step 5: Selection & Expression (Recombinant Human Insulin)",
+              desc: "Transformed host colonies are selected and express recombinant therapeutic proteins: human insulin, hGH, clotting factors, or vaccine antigens."
+            }
+          ]
+        }
+      };
+
+      const stageState = {
+        mode: "tx-tl",
+        step: 0,
+        playing: true,
+        autoRotate: true,
+        rdnaSticky: true,
+        time: 0,
+        camTheta: 0.45,
+        camPhi: 0.35,
+        camRadius: 11.5,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        engine: "fallback"
+      };
+
+      let threeCtx = null;
+      let fallbackCanvas = null;
+      let fallbackCtx = null;
+      let rafId = null;
+
+      function init3DStage() {
+        const viewport = document.getElementById("stageViewport");
+        const badge = document.getElementById("engineModeBadge");
+        if (!viewport) return;
+
+        // Try Three.js WebGL first if loaded
+        if (typeof window.THREE !== "undefined") {
+          try {
+            const THREE = window.THREE;
+            const width = Math.max(viewport.clientWidth || 460, 280);
+            const height = Math.max(viewport.clientHeight || 360, 240);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            viewport.innerHTML = "";
+            viewport.appendChild(renderer.domElement);
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+            const ambient = new THREE.AmbientLight(0xdbeafe, 0.72);
+            const keyLight = new THREE.DirectionalLight(0x38bdf8, 1.0);
+            keyLight.position.set(6, 8, 7);
+            const fillLight = new THREE.DirectionalLight(0xfbbf24, 0.65);
+            fillLight.position.set(-7, -4, 5);
+            scene.add(ambient, keyLight, fillLight);
+
+            const rootGroup = new THREE.Group();
+            scene.add(rootGroup);
+
+            threeCtx = { THREE, renderer, scene, camera, rootGroup };
+            stageState.engine = "three";
+            if (badge) badge.textContent = "WebGL 3D";
+            rebuildThreeScene();
+          } catch (_err) {
+            threeCtx = null;
+          }
+        }
+
+        // Offline / Headless / WebGL-Unavailable 3D-Projected 2D Canvas Fallback
+        if (!threeCtx) {
+          stageState.engine = "fallback";
+          if (badge) badge.textContent = "Offline 3D Canvas";
+          viewport.innerHTML = "";
+          fallbackCanvas = document.createElement("canvas");
+          fallbackCanvas.width = Math.max(viewport.clientWidth || 460, 320);
+          fallbackCanvas.height = Math.max(viewport.clientHeight || 360, 260);
+          viewport.appendChild(fallbackCanvas);
+          fallbackCtx = fallbackCanvas.getContext ? fallbackCanvas.getContext("2d") : null;
+        }
+
+        bindStageEvents();
+        updateStageUI();
+        startRenderLoop();
+      }
+
+      function clearThreeGroup(group) {
+        if (!group) return;
+        while (group.children.length > 0) {
+          const child = group.children[0];
+          group.remove(child);
+        }
+      }
+
+      function rebuildThreeScene() {
+        if (!threeCtx) return;
+        const { THREE, rootGroup } = threeCtx;
+        clearThreeGroup(rootGroup);
+
+        const cyanMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.18 });
+        const tealMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.35, metalness: 0.18 });
+        const amberMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.35, metalness: 0.2 });
+        const roseMat = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.35, metalness: 0.2 });
+        const slateMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.1 });
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, roughness: 0.2 });
+
+        if (stageState.mode === "tx-tl") {
+          if (stageState.step === 0 || stageState.step === 1) {
+            // Double helix + optional mRNA nascent strand
+            const rungs = 12;
+            const sphereGeo = new THREE.SphereGeometry(0.18, 14, 14);
+            const rungGeo = new THREE.CylinderGeometry(0.055, 0.055, 2.2, 8);
+            const baseMats = [cyanMat, tealMat, amberMat, roseMat];
+            for (let i = 0; i < rungs; i++) {
+              const t = (i - (rungs - 1) / 2) * 0.55;
+              const angle = i * 0.58;
+              const bubbleBoost = (stageState.step === 1 && i >= 3 && i <= 8) ? 1.55 : 1.0;
+              const r = 1.15 * bubbleBoost;
+              const x1 = Math.cos(angle) * r;
+              const z1 = Math.sin(angle) * r;
+              const x2 = -x1;
+              const z2 = -z1;
+
+              const n1 = new THREE.Mesh(sphereGeo, cyanMat);
+              n1.position.set(t, x1, z1);
+              const n2 = new THREE.Mesh(sphereGeo, slateMat);
+              n2.position.set(t, x2, z2);
+              rootGroup.add(n1, n2);
+
+              if (bubbleBoost === 1.0) {
+                const bar = new THREE.Mesh(rungGeo, baseMats[i % 4]);
+                bar.position.set(t, 0, 0);
+                bar.rotation.z = Math.atan2(x1 - x2, 0.0001);
+                bar.rotation.x = angle;
+                rootGroup.add(bar);
+              } else {
+                // mRNA strand emerging inside transcription bubble
+                const mrnaNode = new THREE.Mesh(sphereGeo, tealMat);
+                mrnaNode.position.set(t, x1 * 0.35, z1 * 0.35 + 0.55);
+                rootGroup.add(mrnaNode);
+              }
+            }
+            if (stageState.step === 1) {
+              const pol = new THREE.Mesh(new THREE.SphereGeometry(1.45, 20, 18), glassMat);
+              pol.position.set(0.2, 0, 0.1);
+              rootGroup.add(pol);
+            }
+          } else if (stageState.step === 2) {
+            // Pre-mRNA capping, exon-intron-exon + excised loop + poly-A
+            const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.45), amberMat);
+            cap.position.set(-3.4, 0.3, 0);
+            rootGroup.add(cap);
+            for (let i = 0; i < 11; i++) {
+              const isIntron = i >= 4 && i <= 6;
+              const exonNode = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.38, 0.38), isIntron ? roseMat : tealMat);
+              exonNode.position.set(-2.6 + i * 0.54, isIntron ? 1.15 : 0.3, isIntron ? 0.5 : 0);
+              rootGroup.add(exonNode);
+            }
+            const spliceRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 12, 28), cyanMat);
+            spliceRing.position.set(0.1, 1.0, 0.25);
+            rootGroup.add(spliceRing);
+            for (let a = 0; a < 4; a++) {
+              const polyA = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), amberMat);
+              polyA.position.set(3.4 + a * 0.36, 0.3, 0);
+              rootGroup.add(polyA);
+            }
+          } else {
+            // Ribosome Large + Small Subunits + A/P/E tRNAs + mRNA
+            const largeSub = new THREE.Mesh(new THREE.SphereGeometry(1.9, 22, 18), glassMat);
+            largeSub.scale.set(1.35, 0.9, 0.95);
+            largeSub.position.set(0, 0.7, 0);
+            const smallSub = new THREE.Mesh(new THREE.SphereGeometry(1.55, 20, 16), glassMat);
+            smallSub.scale.set(1.4, 0.55, 0.9);
+            smallSub.position.set(0, -1.05, 0);
+            rootGroup.add(largeSub, smallSub);
+
+            for (let i = -5; i <= 5; i++) {
+              const base = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 0.25), i % 3 === 0 ? amberMat : tealMat);
+              base.position.set(i * 0.52, -0.45, 0.2);
+              rootGroup.add(base);
+            }
+            const sites = [-1.0, 0.0, 1.0];
+            const siteMats = [slateMat, tealMat, amberMat]; // E, P, A
+            sites.forEach((sx, idx) => {
+              const trna = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.45, 10), siteMats[idx]);
+              trna.position.set(sx, 0.55, 0.15);
+              rootGroup.add(trna);
+            });
+            for (let p = 0; p < 4; p++) {
+              const aa = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), amberMat);
+              aa.position.set(-0.2 + p * 0.35, 1.7 + p * 0.36, 0.1);
+              rootGroup.add(aa);
+            }
+          }
+        } else if (stageState.mode === "chrom") {
+          const buildChrom = (cx, cy, colorMat, scaleY, opts) => {
+            const g = new THREE.Group();
+            const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.55 * scaleY, 14), colorMat);
+            upper.position.set(0, 0.95 * scaleY, 0);
+            const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.85 * scaleY, 14), colorMat);
+            lower.position.set(0, -1.05 * scaleY, 0);
+            const centro = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), amberMat);
+            g.add(upper, lower, centro);
+
+            if (opts && opts.dupBand) {
+              const dup = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.65, 14), amberMat);
+              dup.position.set(0, -0.7, 0);
+              g.add(dup);
+            }
+            if (opts && opts.delGap) {
+              lower.scale.y = 0.55;
+              lower.position.y = -0.65;
+            }
+            if (opts && opts.invBand) {
+              const inv = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.56), roseMat);
+              inv.position.set(0, -0.95, 0);
+              inv.rotation.y = 0.6;
+              g.add(inv);
+            }
+            if (opts && opts.transCap) {
+              const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.75, 14), opts.transCap);
+              cap.position.set(0, -1.9, 0);
+              g.add(cap);
+            }
+            g.position.set(cx, cy, 0);
+            return g;
+          };
+
+          if (stageState.step === 0) {
+            rootGroup.add(buildChrom(-0.85, 0, cyanMat, 1.0));
+            rootGroup.add(buildChrom(0.85, 0, tealMat, 1.0));
+          } else if (stageState.step === 1) {
+            rootGroup.add(buildChrom(-1.55, 0, cyanMat, 1.0));
+            rootGroup.add(buildChrom(0.0, 0, tealMat, 1.0));
+            rootGroup.add(buildChrom(1.55, 0, amberMat, 1.0));
+          } else if (stageState.step === 2) {
+            rootGroup.add(buildChrom(0, 0, cyanMat, 1.05));
+          } else if (stageState.step === 3) {
+            rootGroup.add(buildChrom(-1.5, 0, cyanMat, 1.05));
+            rootGroup.add(buildChrom(0.0, 0, cyanMat, 1.05));
+            rootGroup.add(buildChrom(1.45, -0.25, amberMat, 0.62));
+          } else if (stageState.step === 4) {
+            rootGroup.add(buildChrom(-1.35, 0, roseMat, 1.0, { delGap: true }));
+            rootGroup.add(buildChrom(1.35, 0, tealMat, 1.0, { dupBand: true }));
+          } else {
+            rootGroup.add(buildChrom(-1.6, 0, cyanMat, 1.0, { invBand: true }));
+            rootGroup.add(buildChrom(0.65, 0, tealMat, 0.9, { transCap: amberMat }));
+            rootGroup.add(buildChrom(1.85, 0, amberMat, 0.85, { transCap: tealMat }));
+          }
+        } else if (stageState.mode === "rdna") {
+          const ringGeo = new THREE.TorusGeometry(2.15, 0.16, 16, 48, stageState.step === 1 ? Math.PI * 1.68 : Math.PI * 2);
+          const plasmid = new THREE.Mesh(ringGeo, cyanMat);
+          plasmid.rotation.z = stageState.step === 1 ? 0.5 : 0;
+          rootGroup.add(plasmid);
+
+          const insertGeo = new THREE.TorusGeometry(2.15, 0.2, 16, 18, Math.PI * 0.34);
+          if (stageState.step === 0) {
+            const targetBar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.4, 14), amberMat);
+            targetBar.rotation.z = Math.PI / 2;
+            targetBar.position.set(0, 3.1, 0);
+            rootGroup.add(targetBar);
+          } else if (stageState.step === 1) {
+            const cutGene = new THREE.Mesh(insertGeo, amberMat);
+            cutGene.position.set(0, 1.15, 0.4);
+            cutGene.rotation.z = -0.5;
+            rootGroup.add(cutGene);
+          } else if (stageState.step >= 2) {
+            const joinedGene = new THREE.Mesh(insertGeo, amberMat);
+            joinedGene.rotation.z = -0.5;
+            rootGroup.add(joinedGene);
+            if (stageState.step >= 3) {
+              const hostShell = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 20), glassMat);
+              hostShell.scale.set(1.28, 0.92, 0.92);
+              rootGroup.add(hostShell);
+            }
+            if (stageState.step === 4) {
+              for (let m = 0; m < 7; m++) {
+                const a = (m / 7) * Math.PI * 2;
+                const ins = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), tealMat);
+                ins.position.set(Math.cos(a) * 4.1, Math.sin(a) * 2.4, (m % 2 === 0 ? 0.7 : -0.7));
+                rootGroup.add(ins);
+              }
+            }
+          }
+        }
+      }
+
+      /* Custom 3D Projection Engine for Fallback Canvas */
+      function project3D(x, y, z, w, h) {
+        const ct = Math.cos(stageState.camTheta);
+        const st = Math.sin(stageState.camTheta);
+        const cp = Math.cos(stageState.camPhi);
+        const sp = Math.sin(stageState.camPhi);
+
+        // Rotate around Y (theta)
+        const rx = x * ct - z * st;
+        const rz = x * st + z * ct;
+        // Rotate around X (phi)
+        const ry = y * cp - rz * sp;
+        const rz2 = y * sp + rz * cp;
+
+        const dist = stageState.camRadius + rz2;
+        const fov = Math.min(w, h) * 1.18;
+        const scale = dist > 1.2 ? fov / dist : fov / 1.2;
+        return {
+          sx: w * 0.5 + rx * scale,
+          sy: h * 0.5 - ry * scale,
+          depth: dist,
+          scale
+        };
+      }
+
+      function renderFallback3D() {
+        if (!fallbackCanvas || !fallbackCtx) return;
+        const ctx = fallbackCtx;
+        const w = fallbackCanvas.width;
+        const h = fallbackCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle coordinate rings
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.36, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const primitives = [];
+        const addSphere = (x, y, z, r, color, label) => {
+          const p = project3D(x, y, z, w, h);
+          primitives.push({ kind: "sphere", p, r: Math.max(2.5, r * p.scale * 0.095), color, label });
+        };
+        const addLine = (x1, y1, z1, x2, y2, z2, width, color, dash) => {
+          const p1 = project3D(x1, y1, z1, w, h);
+          const p2 = project3D(x2, y2, z2, w, h);
+          primitives.push({ kind: "line", p1, p2, depth: (p1.depth + p2.depth) * 0.5, width, color, dash: !!dash });
+        };
+        const addText = (x, y, z, text, color) => {
+          const p = project3D(x, y, z, w, h);
+          primitives.push({ kind: "text", p, text, color });
+        };
+
+        const tNow = stageState.time;
+
+        if (stageState.mode === "tx-tl") {
+          if (stageState.step === 0 || stageState.step === 1) {
+            const templateBases = ["T","A","C","G","G","A","C","T","T","A","C","T"];
+            const codingBases   = ["A","T","G","C","C","T","G","A","A","T","G","A"];
+            const mrnaBases     = ["A","U","G","C","C","U","G","A","A","U","G","A"];
+            let prev1 = null, prev2 = null, prevM = null;
+            for (let i = 0; i < 12; i++) {
+              const x = (i - 5.5) * 0.68;
+              const ang = i * 0.58 + tNow * 0.45;
+              const open = (stageState.step === 1 && i >= 2 && i <= 9) ? 1.55 : 1.0;
+              const y1 = Math.sin(ang) * 1.15 * open;
+              const z1 = Math.cos(ang) * 1.15 * open;
+              const y2 = -y1;
+              const z2 = -z1;
+
+              if (prev1) addLine(prev1.x, prev1.y, prev1.z, x, y1, z1, 3, "#38bdf8");
+              if (prev2) addLine(prev2.x, prev2.y, prev2.z, x, y2, z2, 2.5, "#64748b");
+              if (open === 1.0) {
+                addLine(x, y1, z1, x, y2, z2, 2.5, i % 2 === 0 ? "#2dd4bf" : "#fbbf24");
+              } else {
+                const mx = x;
+                const my = y1 * 0.25 + 0.35;
+                const mz = z1 * 0.25 + 0.8;
+                if (prevM) addLine(prevM.x, prevM.y, prevM.z, mx, my, mz, 3.2, "#2dd4bf");
+                addSphere(mx, my, mz, 1.1, "#2dd4bf", mrnaBases[i]);
+                prevM = { x: mx, y: my, z: mz };
+              }
+              addSphere(x, y1, z1, 1.05, "#38bdf8", templateBases[i]);
+              addSphere(x, y2, z2, 0.95, "#94a3b8", codingBases[i]);
+              prev1 = { x, y: y1, z: z1 };
+              prev2 = { x, y: y2, z: z2 };
+            }
+            addText(-3.9, 2.3, 0, "Template 3'->5'", "#38bdf8");
+            if (stageState.step === 1) {
+              addText(0, -2.35, 0, "RNA Pol -> 5'-AUG CCU GAA UGA-3'", "#2dd4bf");
+            }
+          } else if (stageState.step === 2) {
+            // Pre-mRNA 5' cap, exon1, looped intron (spliceosome), exon2, poly-A
+            addSphere(-3.6, 0, 0, 1.8, "#fbbf24", "5' Cap");
+            addLine(-3.2, 0, 0, -1.2, 0, 0, 6, "#2dd4bf");
+            addText(-2.2, -0.55, 0, "Exon 1", "#2dd4bf");
+            // Intron loop
+            for (let k = 0; k < 10; k++) {
+              const a1 = (k / 10) * Math.PI;
+              const a2 = ((k + 1) / 10) * Math.PI;
+              addLine(-1.2 + Math.cos(Math.PI - a1) * 1.1 + 1.1, Math.sin(a1) * 1.7, 0.2, -1.2 + Math.cos(Math.PI - a2) * 1.1 + 1.1, Math.sin(a2) * 1.7, 0.2, 3.5, "#fb7185", true);
+            }
+            addText(0, 2.15, 0.2, "Intron Excised (Spliceosome)", "#fb7185");
+            addLine(1.0, 0, 0, 2.9, 0, 0, 6, "#2dd4bf");
+            addText(1.95, -0.55, 0, "Exon 2", "#2dd4bf");
+            for (let p = 0; p < 4; p++) {
+              addSphere(3.25 + p * 0.42, 0, 0, 0.95, "#fbbf24", p === 1 ? "Poly-A" : "A");
+            }
+          } else {
+            // Ribosome A / P / E sites
+            addText(0, 2.35, 0, "Large Ribosomal Subunit", "#94a3b8");
+            addText(0, -2.3, 0, "Small Subunit | mRNA 5'->3'", "#38bdf8");
+            for (let i = -5; i <= 5; i++) {
+              addSphere(i * 0.62, -0.85, 0.2, 0.9, i === 0 ? "#34d399" : "#2dd4bf");
+            }
+            const siteData = [
+              { x: -1.35, name: "E", col: "#64748b", anti: "Exit" },
+              { x: 0.0, name: "P", col: "#2dd4bf", anti: "3'-UAC-5'" },
+              { x: 1.35, name: "A", col: "#fbbf24", anti: "3'-GGA-5'" }
+            ];
+            siteData.forEach((s) => {
+              addLine(s.x, -0.55, 0.1, s.x, 1.05, 0.1, 8, s.col);
+              addText(s.x, 1.45, 0.1, s.name + " site", s.col);
+              addText(s.x, -1.45, 0.2, s.anti, s.col);
+            });
+            const chain = ["Met", "Pro", "Glu"];
+            chain.forEach((aa, idx) => {
+              const bx = 0.0 + idx * 0.55;
+              const by = 1.65 + idx * 0.45 + Math.sin(tNow * 2 + idx) * 0.08;
+              addSphere(bx, by, 0.3, 1.15, "#fbbf24", aa);
+            });
+          }
+        } else if (stageState.mode === "chrom") {
+          const drawChrom = (cx, col, opts) => {
+            const topY = 1.85;
+            const botY = (opts && opts.shortBottom) ? -1.05 : -1.85;
+            addLine(cx, topY, 0, cx, 0.15, 0, 12, col);
+            if (opts && opts.inv) {
+              addLine(cx, -0.15, 0, cx, -0.85, 0, 12, col);
+              addLine(cx, -0.85, 0.15, cx, -1.55, 0.15, 13, "#fb7185");
+              addLine(cx, -1.55, 0, cx, botY, 0, 12, col);
+            } else if (opts && opts.transColor) {
+              addLine(cx, -0.15, 0, cx, -1.1, 0, 12, col);
+              addLine(cx, -1.1, 0, cx, botY, 0, 12, opts.transColor);
+            } else {
+              addLine(cx, -0.15, 0, cx, botY, 0, 12, col);
+            }
+            addSphere(cx, 0, 0.15, 1.35, "#fbbf24");
+            // Banding stripes
+            [-1.3, -0.7, 0.7, 1.3].forEach((by) => {
+              if (by > botY && by < topY) addLine(cx - 0.24, by, 0.22, cx + 0.24, by, 0.22, 3, "#090d16");
+            });
+            if (opts && opts.dup) {
+              addLine(cx + 0.35, -0.45, 0.2, cx + 0.35, -1.25, 0.2, 9, "#fbbf24");
+            }
+          };
+
+          if (stageState.step === 0) {
+            drawChrom(-1.0, "#38bdf8");
+            drawChrom(1.0, "#2dd4bf");
+            addText(0, -2.55, 0, "Homologous Pair (2n)", "#e2e8f0");
+          } else if (stageState.step === 1) {
+            drawChrom(-1.7, "#38bdf8");
+            drawChrom(0, "#2dd4bf");
+            drawChrom(1.7, "#fbbf24");
+            addText(0, -2.55, 0, "Trisomy (3 Copies — Nondisjunction)", "#fbbf24");
+          } else if (stageState.step === 2) {
+            drawChrom(0, "#38bdf8");
+            addText(0, -2.55, 0, "Turner Syndrome: 45,X (Monosomy X)", "#38bdf8");
+          } else if (stageState.step === 3) {
+            drawChrom(-1.6, "#38bdf8");
+            drawChrom(0, "#38bdf8");
+            drawChrom(1.6, "#fbbf24", { shortBottom: true });
+            addText(0, -2.55, 0, "Klinefelter Syndrome: 47,XXY", "#fbbf24");
+          } else if (stageState.step === 4) {
+            drawChrom(-1.4, "#fb7185", { shortBottom: true });
+            drawChrom(1.4, "#2dd4bf", { dup: true });
+            addText(-1.4, -2.4, 0, "Deletion", "#fb7185");
+            addText(1.4, -2.4, 0, "Duplication", "#fbbf24");
+          } else {
+            drawChrom(-1.8, "#38bdf8", { inv: true });
+            drawChrom(0.7, "#2dd4bf", { transColor: "#fbbf24" });
+            drawChrom(2.1, "#fbbf24", { transColor: "#2dd4bf" });
+            addText(-1.8, -2.45, 0, "Inversion (180°)", "#fb7185");
+            addText(1.4, -2.45, 0, "Translocation", "#2dd4bf");
+          }
+        } else if (stageState.mode === "rdna") {
+          const segs = 36;
+          const R = 2.25;
+          const gapStart = stageState.step === 1 ? 0.2 : -1;
+          const gapEnd = stageState.step === 1 ? 1.15 : -1;
+          for (let i = 0; i < segs; i++) {
+            const a1 = (i / segs) * Math.PI * 2;
+            const a2 = ((i + 1) / segs) * Math.PI * 2;
+            const inGap = a1 >= gapStart && a1 <= gapEnd;
+            if (stageState.step === 1 && inGap) continue;
+            const isInsert = stageState.step >= 2 && inGap;
+            const col = isInsert ? "#fbbf24" : "#38bdf8";
+            addLine(Math.cos(a1) * R, Math.sin(a1) * R, 0, Math.cos(a2) * R, Math.sin(a2) * R, 0, isInsert ? 9 : 6, col);
+          }
+          if (stageState.step === 0) {
+            addLine(-1.3, 3.1, 0, 1.3, 3.1, 0, 8, "#fbbf24");
+            addText(0, 3.55, 0, "Target Gene (Human Insulin)", "#fbbf24");
+            addText(0, 0, 0, "Plasmid Vector", "#38bdf8");
+          } else if (stageState.step === 1) {
+            const floatY = 1.45 + Math.sin(tNow * 2) * 0.12;
+            addLine(Math.cos(0.25) * R, Math.sin(0.25) * R + floatY, 0, Math.cos(1.1) * R, Math.sin(1.1) * R + floatY, 0, 8, "#fbbf24");
+            addText(0, 0.1, 0, stageState.rdnaSticky ? "Sticky Ends (Staggered Cut)" : "Blunt Ends (Flush Cut)", "#fbbf24");
+          } else if (stageState.step === 2) {
+            addText(0, 0.1, 0, "DNA Ligase Seals rDNA Construct", "#fbbf24");
+          } else if (stageState.step >= 3) {
+            addText(0, -3.15, 0, "Bacterial Host Cell (Transformed)", "#2dd4bf");
+            if (stageState.step === 4) {
+              for (let m = 0; m < 6; m++) {
+                const a = (m / 6) * Math.PI * 2 + tNow * 0.4;
+                addSphere(Math.cos(a) * 3.5, Math.sin(a) * 2.5, 0.4, 1.25, "#2dd4bf", m === 0 ? "Insulin" : "");
+              }
+            }
+          }
+        }
+
+        // Depth sort far -> near
+        primitives.sort((a, b) => (b.depth !== undefined ? b.depth : b.p.depth) - (a.depth !== undefined ? a.depth : a.p.depth));
+
+        for (let i = 0; i < primitives.length; i++) {
+          const pr = primitives[i];
+          if (pr.kind === "line") {
+            ctx.save();
+            ctx.strokeStyle = pr.color;
+            ctx.lineWidth = pr.width;
+            ctx.lineCap = "round";
+            if (pr.dash) ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.moveTo(pr.p1.sx, pr.p1.sy);
+            ctx.lineTo(pr.p2.sx, pr.p2.sy);
+            ctx.stroke();
+            ctx.restore();
+          } else if (pr.kind === "sphere") {
+            ctx.save();
+            ctx.fillStyle = pr.color;
+            ctx.beginPath();
+            ctx.arc(pr.p.sx, pr.p.sy, pr.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.28)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            if (pr.label) {
+              ctx.fillStyle = "#090d16";
+              ctx.font = "bold 10px Consolas, monospace";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(pr.label, pr.p.sx, pr.p.sy);
+            }
+            ctx.restore();
+          } else if (pr.kind === "text") {
+            ctx.save();
+            ctx.fillStyle = pr.color;
+            ctx.font = "600 12px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(pr.text, pr.p.sx, pr.p.sy);
+            ctx.restore();
+          }
+        }
+      }
+
+      function renderTick() {
+        if (stageState.playing) {
+          stageState.time += 0.025;
+          if (stageState.autoRotate && !stageState.dragging) {
+            stageState.camTheta += 0.008;
+          }
+        }
+        if (threeCtx) {
+          const { renderer, scene, camera, rootGroup } = threeCtx;
+          const r = stageState.camRadius;
+          camera.position.x = r * Math.sin(stageState.camTheta) * Math.cos(stageState.camPhi);
+          camera.position.y = r * Math.sin(stageState.camPhi);
+          camera.position.z = r * Math.cos(stageState.camTheta) * Math.cos(stageState.camPhi);
+          camera.lookAt(0, 0, 0);
+          rootGroup.rotation.y = Math.sin(stageState.time * 0.25) * 0.08;
+          renderer.render(scene, camera);
+        } else {
+          renderFallback3D();
+        }
+      }
+
+      function startRenderLoop() {
+        if (typeof window.requestAnimationFrame !== "function") {
+          renderTick();
+          return;
+        }
+        const loop = () => {
+          renderTick();
+          rafId = window.requestAnimationFrame(loop);
+        };
+        if (!rafId) rafId = window.requestAnimationFrame(loop);
+      }
+
+      function set3DMode(mode, stepIndex) {
+        if (!STAGE_PRESETS[mode]) return;
+        stageState.mode = mode;
+        const maxSteps = STAGE_PRESETS[mode].steps.length;
+        stageState.step = Math.max(0, Math.min(typeof stepIndex === "number" ? stepIndex : 0, maxSteps - 1));
+        if (threeCtx) rebuildThreeScene();
+        updateStageUI();
+        renderTick();
+      }
+
+      function updateStageUI() {
+        const preset = STAGE_PRESETS[stageState.mode];
+        const stepObj = preset.steps[stageState.step];
+
+        document.querySelectorAll(".stage-mode-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-3dmode") === stageState.mode);
+        });
+
+        const hud = document.getElementById("stageHudMode");
+        if (hud) {
+          hud.textContent = preset.label.toUpperCase() + " // STEP " + (stageState.step + 1) + "/" + preset.steps.length;
+        }
+
+        const stepPillsEl = document.getElementById("stageStepPills");
+        if (stepPillsEl) {
+          let html = preset.steps
+            .map((s, idx) => `<button class="step-pill ${idx === stageState.step ? "active" : ""}" data-stepidx="${idx}" type="button">${s.short}</button>`)
+            .join("");
+          if (stageState.mode === "rdna") {
+            html += `<button class="step-pill ${stageState.rdnaSticky ? "active" : ""}" id="toggleEndsBtn" type="button">Ends: ${stageState.rdnaSticky ? "Sticky" : "Blunt"}</button>`;
+          }
+          stepPillsEl.innerHTML = html;
+          stepPillsEl.querySelectorAll("[data-stepidx]").forEach((b) => {
+            b.addEventListener("click", () => {
+              set3DMode(stageState.mode, Number(b.getAttribute("data-stepidx")));
+            });
+          });
+          const toggleEndsBtn = document.getElementById("toggleEndsBtn");
+          if (toggleEndsBtn) {
+            toggleEndsBtn.addEventListener("click", () => {
+              stageState.rdnaSticky = !stageState.rdnaSticky;
+              updateStageUI();
+              renderTick();
+            });
+          }
+        }
+
+        const captionEl = document.getElementById("stageCaption");
+        if (captionEl && stepObj) {
+          captionEl.innerHTML = `<strong>${escapeHtml(stepObj.title)}</strong>${escapeHtml(stepObj.desc)}`;
+        }
+      }
+
+      function bindStageEvents() {
+        document.querySelectorAll(".stage-mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => set3DMode(btn.getAttribute("data-3dmode"), 0));
+        });
+
+        const playPauseBtn = document.getElementById("playPauseBtn");
+        if (playPauseBtn) {
+          playPauseBtn.addEventListener("click", () => {
+            stageState.playing = !stageState.playing;
+            playPauseBtn.textContent = stageState.playing ? "Pause" : "Play";
+            playPauseBtn.classList.toggle("active", stageState.playing);
+          });
+        }
+
+        const autoRotateBtn = document.getElementById("autoRotateBtn");
+        if (autoRotateBtn) {
+          autoRotateBtn.addEventListener("click", () => {
+            stageState.autoRotate = !stageState.autoRotate;
+            autoRotateBtn.textContent = "Auto-Orbit: " + (stageState.autoRotate ? "On" : "Off");
+            autoRotateBtn.classList.toggle("active", stageState.autoRotate);
+          });
+        }
+
+        const resetCamBtn = document.getElementById("resetCamBtn");
+        if (resetCamBtn) {
+          resetCamBtn.addEventListener("click", () => {
+            stageState.camTheta = 0.45;
+            stageState.camPhi = 0.35;
+            stageState.camRadius = 11.5;
+            renderTick();
+          });
+        }
+
+        const zoomInBtn = document.getElementById("zoomInBtn");
+        const zoomOutBtn = document.getElementById("zoomOutBtn");
+        if (zoomInBtn) zoomInBtn.addEventListener("click", () => { stageState.camRadius = Math.max(5.5, stageState.camRadius - 1.4); renderTick(); });
+        if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => { stageState.camRadius = Math.min(20, stageState.camRadius + 1.4); renderTick(); });
+
+        const prevStepBtn = document.getElementById("prevStepBtn");
+        const nextStepBtn = document.getElementById("nextStepBtn");
+        if (prevStepBtn) {
+          prevStepBtn.addEventListener("click", () => {
+            const len = STAGE_PRESETS[stageState.mode].steps.length;
+            set3DMode(stageState.mode, (stageState.step - 1 + len) % len);
+          });
+        }
+        if (nextStepBtn) {
+          nextStepBtn.addEventListener("click", () => {
+            const len = STAGE_PRESETS[stageState.mode].steps.length;
+            set3DMode(stageState.mode, (stageState.step + 1) % len);
+          });
+        }
+
+        const shell = document.getElementById("canvasShell");
+        if (shell) {
+          shell.addEventListener("pointerdown", (e) => {
+            stageState.dragging = true;
+            stageState.lastX = e.clientX || 0;
+            stageState.lastY = e.clientY || 0;
+          });
+          window.addEventListener("pointermove", (e) => {
+            if (!stageState.dragging) return;
+            const dx = (e.clientX || 0) - stageState.lastX;
+            const dy = (e.clientY || 0) - stageState.lastY;
+            stageState.lastX = e.clientX || 0;
+            stageState.lastY = e.clientY || 0;
+            stageState.camTheta += dx * 0.01;
+            stageState.camPhi = Math.max(-1.15, Math.min(1.15, stageState.camPhi + dy * 0.01));
+            renderTick();
+          });
+          window.addEventListener("pointerup", () => { stageState.dragging = false; });
+          shell.addEventListener("wheel", (e) => {
+            if (typeof e.preventDefault === "function") e.preventDefault();
+            stageState.camRadius = Math.max(5.5, Math.min(20, stageState.camRadius + (e.deltaY > 0 ? 0.9 : -0.9)));
+            renderTick();
+          }, { passive: false });
+        }
+
+        const collapseBtn = document.getElementById("toggleStageCollapseBtn");
+        if (collapseBtn) {
+          collapseBtn.addEventListener("click", () => {
+            appState.stageCollapsed = !appState.stageCollapsed;
+            applyStageCollapse();
+            saveState();
+          });
+        }
+      }
+
+      function applyStageCollapse() {
+        const root = document.getElementById("workspaceRoot");
+        const btn = document.getElementById("toggleStageCollapseBtn");
+        if (root) root.classList.toggle("stage-collapsed", !!appState.stageCollapsed);
+        if (btn) btn.textContent = appState.stageCollapsed ? "Show 3D Stage" : "Hide 3D Stage";
+      }
+
+      /* =========================================================
+         6. MODULE & CONCEPT EXPLORER
+         ========================================================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderHUDMetrics() {
+        const reviewedPill = document.getElementById("reviewedPill");
+        if (reviewedPill) {
+          reviewedPill.innerHTML = `Reviewed: <strong>${appState.reviewedIds.length} / ${STUDY_CARDS.length}</strong>`;
+        }
+
+        const scorePill = document.getElementById("scorePill");
+        if (scorePill) {
+          const pct = appState.quizTotalAnswered > 0
+            ? Math.round((appState.quizTotalCorrect / appState.quizTotalAnswered) * 100) + "%"
+            : "--";
+          scorePill.innerHTML = `Quiz Accuracy: <strong>${pct}</strong>`;
+        }
+
+        const weakCount = appState.weakSpotIds.length;
+        const weakVal = document.getElementById("weakCountVal");
+        if (weakVal) weakVal.textContent = String(weakCount);
+
+        const weakHeaderBtn = document.getElementById("weakHeaderBtn");
+        if (weakHeaderBtn) weakHeaderBtn.classList.toggle("has-weak", weakCount > 0);
+
+        const weakFilterChip = document.getElementById("weakFilterChip");
+        if (weakFilterChip) weakFilterChip.textContent = `Weak-Spot Review (${weakCount})`;
+      }
+
+      function getFilteredCards() {
+        const q = (appState.searchQuery || "").trim().toLowerCase();
+        return STUDY_CARDS.filter((card) => {
+          if (appState.moduleFilter === "weak") {
+            if (!appState.weakSpotIds.includes(card.id)) return false;
+          } else if (appState.moduleFilter !== "all" && card.module !== appState.moduleFilter) {
+            return false;
+          }
+          if (appState.examTrapsOnly && !card.examTrap) return false;
+          if (!q) return true;
+          const haystack = [card.title, card.summary, card.moduleLabel, card.examTrap]
+            .concat(card.bullets)
+            .concat(card.genes)
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function renderConceptCards() {
+        const grid = document.getElementById("cardsGrid");
+        if (!grid) return;
+
+        document.querySelectorAll("#moduleFilterChips .filter-chip").forEach((chip) => {
+          chip.classList.toggle("active", chip.getAttribute("data-module") === appState.moduleFilter);
+        });
+        const trapBtn = document.getElementById("examTrapFilterBtn");
+        if (trapBtn) trapBtn.classList.toggle("active", !!appState.examTrapsOnly);
+
+        const cards = getFilteredCards();
+        if (cards.length === 0) {
+          grid.innerHTML = `<div class="glass-panel empty-state" style="grid-column:1/-1;">
+            ${appState.moduleFilter === "weak"
+              ? "No weak spots flagged right now. Missed quiz questions are automatically added here, or you can flag any card manually."
+              : "No study cards match the current search or filter criteria."}
+          </div>`;
+          return;
+        }
+
+        grid.innerHTML = cards.map((card) => {
+          const isReviewed = appState.reviewedIds.includes(card.id);
+          const isWeak = appState.weakSpotIds.includes(card.id);
+          const modClass = card.module === "lab" ? "lab" : card.module === "rdna" ? "rdna" : card.module === "txtl" ? "txtl" : "";
+          return `
+            <article class="glass-panel concept-card ${isReviewed ? "is-reviewed" : ""} ${isWeak ? "is-weak" : ""}" data-cardid="${card.id}">
+              <div class="card-meta">
+                <span class="module-tag ${modClass}">${escapeHtml(card.moduleLabel)}</span>
+                <div class="card-badges">
+                  ${card.examTrap ? '<span class="badge-trap">Exam Trap</span>' : ""}
+                  ${isWeak ? '<span class="badge-weak">Weak Spot</span>' : ""}
+                </div>
+              </div>
+              <h3 class="card-title">${escapeHtml(card.title)}</h3>
+              <p class="card-summary">${escapeHtml(card.summary)}</p>
+              <ul class="card-bullets">
+                ${card.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+              </ul>
+              <div class="gene-row">
+                ${card.genes.map((g) => `<span class="gene-pill">${escapeHtml(g)}</span>`).join("")}
+              </div>
+              ${card.examTrap ? `<div class="trap-box"><strong>Watch Out:</strong> ${escapeHtml(card.examTrap)}</div>` : ""}
+              <div class="card-actions">
+                <button class="btn-ghost" data-action="view3d" data-id="${card.id}" type="button">View in 3D</button>
+                <div class="control-group">
+                  <button class="btn-ghost ${isWeak ? "active" : ""}" data-action="toggleweak" data-id="${card.id}" type="button">${isWeak ? "Weak Spot" : "Flag Weak"}</button>
+                  <button class="btn-ghost ${isReviewed ? "active" : ""}" data-action="togglereview" data-id="${card.id}" type="button">${isReviewed ? "Reviewed ✓" : "Mark Read"}</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("button[data-action]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-id");
+            const action = btn.getAttribute("data-action");
+            const card = STUDY_CARDS.find((c) => c.id === id);
+            if (!card) return;
+            if (action === "view3d") {
+              if (appState.stageCollapsed) {
+                appState.stageCollapsed = false;
+                applyStageCollapse();
+              }
+              set3DMode(card.stage.mode, card.stage.step);
+            } else if (action === "togglereview") {
+              const idx = appState.reviewedIds.indexOf(id);
+              if (idx >= 0) appState.reviewedIds.splice(idx, 1);
+              else appState.reviewedIds.push(id);
+              saveState();
+              renderHUDMetrics();
+              renderConceptCards();
+            } else if (action === "toggleweak") {
+              toggleWeakSpot(id);
+              renderConceptCards();
+            }
+          });
+        });
+      }
+
+      function toggleWeakSpot(conceptId, forceState) {
+        const idx = appState.weakSpotIds.indexOf(conceptId);
+        if (forceState === true) {
+          if (idx < 0) appState.weakSpotIds.push(conceptId);
+        } else if (forceState === false) {
+          if (idx >= 0) appState.weakSpotIds.splice(idx, 1);
+        } else {
+          if (idx >= 0) appState.weakSpotIds.splice(idx, 1);
+          else appState.weakSpotIds.push(conceptId);
+        }
+        saveState();
+        renderHUDMetrics();
+      }
+
+      /* =========================================================
+         7. PRACTICE LAB: TRANSCRIPTION & CODON BUILDER
+         ========================================================= */
+      function complementDNAToCoding(b) {
+        return b === "A" ? "T" : b === "T" ? "A" : b === "C" ? "G" : b === "G" ? "C" : "?";
+      }
+
+      function transcribeBase(b) {
+        return b === "A" ? "U" : b === "T" ? "A" : b === "C" ? "G" : b === "G" ? "C" : "?";
+      }
+
+      function anticodonFromCodon(codon) {
+        return codon.split("").map((b) => (b === "A" ? "U" : b === "U" ? "A" : b === "C" ? "G" : b === "G" ? "C" : "?")).join("");
+      }
+
+      function groupTriplets(seq) {
+        const out = [];
+        for (let i = 0; i < seq.length; i += 3) {
+          out.push(seq.slice(i, i + 3));
+        }
+        return out.join(" ");
+      }
+
+      function transcribeAndTranslate(rawInput) {
+        const stripped = String(rawInput || "")
+          .toUpperCase()
+          .replace(/3'|5'|->|→|-|\s+/g, "");
+        const invalidChars = stripped.replace(/[ATCG]/g, "");
+        const cleanTemplate = stripped.replace(/[^ATCG]/g, "");
+
+        const codingStr = cleanTemplate.split("").map(complementDNAToCoding).join("");
+        const mrnaStr = cleanTemplate.split("").map(transcribeBase).join("");
+
+        const codons = [];
+        let terminated = false;
+        for (let i = 0; i + 2 < mrnaStr.length; i += 3) {
+          const triplet = mrnaStr.slice(i, i + 3);
+          const isStop = STOP_CODONS.has(triplet);
+          const isStart = triplet === "AUG" && !terminated;
+          const aa = CODON_TABLE[triplet] || "Unknown";
+          const anticodon = isStop ? null : anticodonFromCodon(triplet);
+          const preTerminated = terminated;
+          if (isStop) terminated = true;
+
+          codons.push({
+            index: codons.length + 1,
+            codon: triplet,
+            anticodon,
+            aminoAcid: aa,
+            isStart,
+            isStop,
+            untranslated: preTerminated
+          });
+        }
+
+        const remainder = mrnaStr.length % 3;
+        return {
+          cleanTemplate,
+          codingStr,
+          mrnaStr,
+          codons,
+          remainder,
+          invalidChars
+        };
+      }
+
+      function renderTranscriptionLab(seqText) {
+        const inputEl = document.getElementById("templateSeqInput");
+        const raw = typeof seqText === "string" ? seqText : (inputEl ? inputEl.value : "3'-TAC GGA CTT ACT-5'");
+        const res = transcribeAndTranslate(raw);
+
+        const warnBox = document.getElementById("seqWarningBox");
+        if (warnBox) {
+          const warnings = [];
+          if (res.invalidChars.length > 0) {
+            warnings.push(`Ignored non-DNA characters (${escapeHtml(res.invalidChars)}). DNA template uses A, T, C, G.`);
+          }
+          if (res.cleanTemplate.length === 0) {
+            warnings.push("Enter at least 3 DNA template nucleotides (A, T, C, G) to form a codon.");
+          } else if (res.remainder !== 0) {
+            warnings.push(`Incomplete trailing triplet (${res.remainder} extra base${res.remainder > 1 ? "s" : ""}): non-multiples of 3 demonstrate a frameshift reading-frame disruption.`);
+          }
+          if (warnings.length > 0) {
+            warnBox.style.display = "block";
+            warnBox.innerHTML = warnings.join(" ");
+          } else {
+            warnBox.style.display = "none";
+          }
+        }
+
+        const strandOut = document.getElementById("strandOutput");
+        if (strandOut) {
+          strandOut.innerHTML = `
+            <div class="strand-line">
+              <span class="strand-label">DNA Template (3'&rarr;5')</span>
+              <span class="strand-seq template">3'-${escapeHtml(groupTriplets(res.cleanTemplate) || "---")}-5'</span>
+            </div>
+            <div class="strand-line">
+              <span class="strand-label">DNA Coding (5'&rarr;3')</span>
+              <span class="strand-seq coding">5'-${escapeHtml(groupTriplets(res.codingStr) || "---")}-3'</span>
+            </div>
+            <div class="strand-line">
+              <span class="strand-label">mRNA Transcript (5'&rarr;3')</span>
+              <span class="strand-seq mrna">5'-${escapeHtml(groupTriplets(res.mrnaStr) || "---")}-3'</span>
+            </div>
+          `;
+        }
+
+        const codonGrid = document.getElementById("codonGrid");
+        if (codonGrid) {
+          if (res.codons.length === 0) {
+            codonGrid.innerHTML = '<div class="empty-state">No complete triplet codons yet.</div>';
+          } else {
+            codonGrid.innerHTML = res.codons.map((c) => {
+              const cls = [
+                "codon-card",
+                c.isStart ? "is-start" : "",
+                c.isStop ? "is-stop" : "",
+                c.untranslated ? "is-untranslated" : ""
+              ].filter(Boolean).join(" ");
+              let note = "Elongation sense codon (A-site entry)";
+              if (c.untranslated) note = "Downstream of stop codon (untranslated)";
+              else if (c.isStart) note = "Initiator codon (P-site start)";
+              else if (c.isStop) note = "Release signal — no amino acid";
+              return `
+                <div class="${cls}">
+                  <div class="codon-idx">
+                    <span>Codon #${c.index}</span>
+                    <span>${c.isStart ? "START" : c.isStop ? "STOP" : c.untranslated ? "POST-STOP" : "SENSE"}</span>
+                  </div>
+                  <div class="codon-triplet">5'-${escapeHtml(c.codon)}-3'</div>
+                  <div class="codon-anticodon">${c.anticodon ? `tRNA Anticodon: 3'-${escapeHtml(c.anticodon)}-5'` : "No tRNA anticodon (Stop)"}</div>
+                  <div class="codon-aa">${escapeHtml(c.aminoAcid)}</div>
+                  <div class="codon-note">${escapeHtml(note)}</div>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+      }
+
+      /* =========================================================
+         8. PRACTICE LAB: MENDELIAN CROSS CALCULATOR (Aa x Aa & Hh x hh)
+         ========================================================= */
+      const CROSS_MODES = {
+        AR: {
+          title: "Autosomal Recessive",
+          alleles: ["AA", "Aa", "aa"],
+          defaultP1: "Aa",
+          defaultP2: "Aa",
+          conditions: [
+            { id: "CFTR", label: "Cystic fibrosis (CFTR)" },
+            { id: "HBB", label: "Sickle cell disease (HBB)" },
+            { id: "PAH", label: "PAH single-gene autosomal recessive" },
+            { id: "TYR", label: "TYR single-gene autosomal recessive" }
+          ]
+        },
+        AD: {
+          title: "Autosomal Dominant",
+          alleles: ["HH", "Hh", "hh"],
+          defaultP1: "Hh",
+          defaultP2: "hh",
+          conditions: [
+            { id: "HTT", label: "Huntington disease (HTT)" },
+            { id: "FGFR3", label: "Achondroplasia (FGFR3)" }
+          ]
+        }
+      };
+
+      let crossMode = "AR";
+
+      function normalizeGenotype(a1, a2) {
+        const pair = [a1, a2].sort((x, y) => {
+          const xUpper = x === x.toUpperCase();
+          const yUpper = y === y.toUpperCase();
+          if (xUpper === yUpper) return x.localeCompare(y);
+          return xUpper ? -1 : 1;
+        });
+        return pair.join("");
+      }
+
+      function computeCrossOutcomes(mode, p1, p2) {
+        const g1 = [p1[0], p1[1]];
+        const g2 = [p2[0], p2[1]];
+        const cells = [];
+        const counts = {};
+
+        for (let r = 0; r < 2; r++) {
+          const row = [];
+          for (let c = 0; c < 2; c++) {
+            const geno = normalizeGenotype(g1[r], g2[c]);
+            let status = "unaffected";
+            if (mode === "AR") {
+              status = geno === "aa" ? "affected" : geno === "Aa" ? "carrier" : "unaffected";
+            } else {
+              status = geno.includes("H") ? "affected" : "unaffected";
+            }
+            row.push({ geno, status });
+            counts[geno] = (counts[geno] || 0) + 1;
+          }
+          cells.push(row);
+        }
+        return { g1, g2, cells, counts };
+      }
+
+      function populateCrossSelectors() {
+        const cfg = CROSS_MODES[crossMode];
+        const condSel = document.getElementById("crossConditionSelect");
+        const p1Sel = document.getElementById("parent1Select");
+        const p2Sel = document.getElementById("parent2Select");
+
+        if (condSel) {
+          condSel.innerHTML = cfg.conditions.map((c) => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join("");
+        }
+        if (p1Sel) {
+          p1Sel.innerHTML = cfg.alleles.map((g) => `<option value="${g}" ${g === cfg.defaultP1 ? "selected" : ""}>${g}</option>`).join("");
+        }
+        if (p2Sel) {
+          p2Sel.innerHTML = cfg.alleles.map((g) => `<option value="${g}" ${g === cfg.defaultP2 ? "selected" : ""}>${g}</option>`).join("");
+        }
+        renderCrossOutput();
+      }
+
+      function renderCrossOutput() {
+        const p1 = (document.getElementById("parent1Select") || {}).value || CROSS_MODES[crossMode].defaultP1;
+        const p2 = (document.getElementById("parent2Select") || {}).value || CROSS_MODES[crossMode].defaultP2;
+        const { g1, g2, cells, counts } = computeCrossOutcomes(crossMode, p1, p2);
+
+        const punnettEl = document.getElementById("punnettContainer");
+        if (punnettEl) {
+          punnettEl.innerHTML = `
+            <table class="punnett-table" aria-label="Punnett Square">
+              <thead>
+                <tr>
+                  <th>${escapeHtml(p1)} &times; ${escapeHtml(p2)}</th>
+                  <th>${escapeHtml(g2[0])}</th>
+                  <th>${escapeHtml(g2[1])}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>${escapeHtml(g1[0])}</th>
+                  <td class="punnett-cell ${cells[0][0].status}">${escapeHtml(cells[0][0].geno)}</td>
+                  <td class="punnett-cell ${cells[0][1].status}">${escapeHtml(cells[0][1].geno)}</td>
+                </tr>
+                <tr>
+                  <th>${escapeHtml(g1[1])}</th>
+                  <td class="punnett-cell ${cells[1][0].status}">${escapeHtml(cells[1][0].geno)}</td>
+                  <td class="punnett-cell ${cells[1][1].status}">${escapeHtml(cells[1][1].geno)}</td>
+                </tr>
+              </tbody>
+            </table>
+          `;
+        }
+
+        const breakdownEl = document.getElementById("crossBreakdown");
+        if (breakdownEl) {
+          let rows;
+          if (crossMode === "AR") {
+            const pctAA = ((counts.AA || 0) / 4) * 100;
+            const pctAa = ((counts.Aa || 0) / 4) * 100;
+            const pctaa = ((counts.aa || 0) / 4) * 100;
+            rows = [
+              { label: "Affected (aa)", pct: pctaa, frac: `${counts.aa || 0}/4`, color: "var(--rose)" },
+              { label: "Carrier (Aa — unaffected carrier)", pct: pctAa, frac: `${counts.Aa || 0}/4`, color: "var(--amber)" },
+              { label: "Unaffected Non-Carrier (AA)", pct: pctAA, frac: `${counts.AA || 0}/4`, color: "var(--teal)" }
+            ];
+          } else {
+            const affCount = (counts.HH || 0) + (counts.Hh || 0);
+            const unaffCount = counts.hh || 0;
+            rows = [
+              { label: "Affected (HH / Hh)", pct: (affCount / 4) * 100, frac: `${affCount}/4`, color: "var(--rose)" },
+              { label: "Unaffected (hh)", pct: (unaffCount / 4) * 100, frac: `${unaffCount}/4`, color: "var(--teal)" }
+            ];
+          }
+          breakdownEl.innerHTML = rows.map((r) => `
+            <div class="breakdown-item">
+              <div class="breakdown-top">
+                <span>${escapeHtml(r.label)}</span>
+                <span class="mono">${r.pct}% (${r.frac})</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${r.pct}%; background:${r.color};"></div>
+              </div>
+            </div>
+          `).join("");
+        }
+      }
+
+      /* =========================================================
+         9. BATCH QUIZ ENGINE (5 QUESTIONS AT A TIME)
+         ========================================================= */
+      let currentBatch = [];
+      let batchAnswers = {};
+      let batchSubmitted = false;
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function dealQuizBatch(filterVal) {
+        const filterSelect = document.getElementById("quizTopicFilter");
+        const topic = filterVal || (filterSelect ? filterSelect.value : "all");
+        if (filterSelect && filterVal) filterSelect.value = filterVal;
+
+        let pool = QUIZ_BANK.slice();
+        if (topic === "weak") {
+          pool = QUIZ_BANK.filter((q) => appState.weakSpotIds.includes(q.conceptId));
+        } else if (topic === "traps") {
+          pool = QUIZ_BANK.filter((q) => q.isTrap);
+        } else if (topic !== "all") {
+          pool = QUIZ_BANK.filter((q) => q.module === topic);
+        }
+
+        let selected = [];
+        if (topic === "all") {
+          // Ensure a diverse 5-question batch mixing formats
+          const typesOrder = ["mcq", "sequence", "probability", "lab-scenario", "short-answer"];
+          const usedIds = new Set();
+          typesOrder.forEach((t) => {
+            const candidates = shuffleArray(pool.filter((q) => q.type === t && !usedIds.has(q.id)));
+            if (candidates.length > 0) {
+              selected.push(candidates[0]);
+              usedIds.add(candidates[0].id);
+            }
+          });
+          if (selected.length < 5) {
+            const rest = shuffleArray(pool.filter((q) => !usedIds.has(q.id)));
+            selected = selected.concat(rest.slice(0, 5 - selected.length));
+          }
+          selected = shuffleArray(selected).slice(0, 5);
+        } else {
+          selected = shuffleArray(pool).slice(0, 5);
+        }
+
+        currentBatch = selected;
+        batchAnswers = {};
+        batchSubmitted = false;
+        renderQuizBatch();
+      }
+
+      function evaluateQuestion(q, userVal) {
+        if (q.options) {
+          const idx = typeof userVal === "number" ? userVal : -1;
+          return idx === q.correctIndex;
+        }
+        const text = String(userVal || "").trim();
+        if (!text) return false;
+        if (typeof q.validator === "function") return q.validator(text);
+        return (q.acceptedAnswers || []).some((ans) => ans.toLowerCase() === text.toLowerCase());
+      }
+
+      function renderQuizBatch() {
+        const mount = document.getElementById("quizQuestionsMount");
+        const summaryMount = document.getElementById("batchSummaryMount");
+        const submitBtn = document.getElementById("submitBatchBtn");
+        if (!mount) return;
+
+        if (summaryMount && !batchSubmitted) summaryMount.innerHTML = "";
+
+        if (currentBatch.length === 0) {
+          mount.innerHTML = `<div class="glass-panel empty-state">
+            No questions match this filter (Weak-Spot Review has 0 flagged concepts right now). Switch to "All Modules" or flag weak spots to practice.
+          </div>`;
+          if (submitBtn) submitBtn.disabled = true;
+          return;
+        }
+
+        if (submitBtn) submitBtn.disabled = batchSubmitted;
+
+        mount.innerHTML = currentBatch.map((q, idx) => {
+          const uAns = batchAnswers[q.id];
+          const isCorrect = batchSubmitted ? evaluateQuestion(q, uAns) : null;
+          const cardState = batchSubmitted ? (isCorrect ? "correct" : "incorrect") : "";
+
+          let bodyHtml = "";
+          if (q.options) {
+            bodyHtml = `<div class="q-options">` + q.options.map((opt, optIdx) => {
+              let optCls = "q-option";
+              if (batchSubmitted) {
+                if (optIdx === q.correctIndex) optCls += " opt-correct";
+                else if (uAns === optIdx) optCls += " opt-wrong";
+              } else if (uAns === optIdx) {
+                optCls += " selected";
+              }
+              return `
+                <label class="${optCls}" data-qid="${q.id}" data-opt="${optIdx}">
+                  <input type="radio" name="q_${q.id}" value="${optIdx}" ${uAns === optIdx ? "checked" : ""} ${batchSubmitted ? "disabled" : ""} />
+                  <span>${escapeHtml(opt)}</span>
+                </label>
+              `;
+            }).join("") + `</div>`;
+          } else {
+            bodyHtml = `
+              <input class="text-input mono" data-textqid="${q.id}" type="text" value="${escapeHtml(uAns || "")}" placeholder="Type your answer..." ${batchSubmitted ? "disabled" : ""} />
+            `;
+          }
+
+          let feedbackHtml = "";
+          if (batchSubmitted) {
+            const cardRef = STUDY_CARDS.find((c) => c.id === q.conceptId);
+            feedbackHtml = `
+              <div class="q-feedback">
+                <div><strong>${isCorrect ? "Correct ✓" : "Missed ✗"}</strong> &middot; Expected: <span class="mono">${escapeHtml(q.correctDisplay)}</span></div>
+                <div>${escapeHtml(q.explanation)}</div>
+                ${q.examTrap ? `<div class="trap-box"><strong>Exam Trap:</strong> ${escapeHtml(q.examTrap)}</div>` : ""}
+                <div class="control-group">
+                  <button class="btn-ghost" data-jumpconcept="${q.conceptId}" type="button">Review Card: ${escapeHtml(cardRef ? cardRef.title : q.conceptId)}</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="glass-panel quiz-q-card ${cardState}">
+              <div class="quiz-q-head">
+                <span class="q-type-badge">Q${idx + 1} / ${currentBatch.length} &middot; ${escapeHtml(q.typeLabel)}</span>
+                ${q.isTrap ? '<span class="badge-trap">Common Exam Trap</span>' : ""}
+              </div>
+              <div class="q-prompt">${escapeHtml(q.prompt)}</div>
+              ${bodyHtml}
+              ${feedbackHtml}
+            </div>
+          `;
+        }).join("");
+
+        mount.querySelectorAll("input[type='radio']").forEach((radio) => {
+          radio.addEventListener("change", () => {
+            const name = radio.name.replace("q_", "");
+            batchAnswers[name] = Number(radio.value);
+            mount.querySelectorAll(`label[data-qid="${name}"]`).forEach((lbl) => {
+              lbl.classList.toggle("selected", Number(lbl.getAttribute("data-opt")) === batchAnswers[name]);
+            });
+          });
+        });
+
+        mount.querySelectorAll("input[data-textqid]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            batchAnswers[inp.getAttribute("data-textqid")] = inp.value;
+          });
+        });
+
+        mount.querySelectorAll("button[data-jumpconcept]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cid = btn.getAttribute("data-jumpconcept");
+            const card = STUDY_CARDS.find((c) => c.id === cid);
+            switchTab("explorer");
+            appState.moduleFilter = "all";
+            appState.searchQuery = "";
+            const searchEl = document.getElementById("conceptSearchInput");
+            if (searchEl) searchEl.value = "";
+            renderConceptCards();
+            if (card) {
+              set3DMode(card.stage.mode, card.stage.step);
+              const el = document.querySelector(`[data-cardid="${cid}"]`);
+              if (el && typeof el.scrollIntoView === "function") {
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            }
+          });
+        });
+      }
+
+      function submitQuizBatch() {
+        if (batchSubmitted || currentBatch.length === 0) return;
+        batchSubmitted = true;
+
+        let score = 0;
+        const newlyMissed = [];
+        currentBatch.forEach((q) => {
+          const ok = evaluateQuestion(q, batchAnswers[q.id]);
+          if (ok) {
+            score += 1;
+          } else {
+            toggleWeakSpot(q.conceptId, true);
+            newlyMissed.push(q.conceptId);
+          }
+        });
+
+        appState.quizTotalAnswered += currentBatch.length;
+        appState.quizTotalCorrect += score;
+        saveState();
+        renderHUDMetrics();
+        renderConceptCards();
+        renderQuizBatch();
+
+        const summaryMount = document.getElementById("batchSummaryMount");
+        if (summaryMount) {
+          const pct = Math.round((score / currentBatch.length) * 100);
+          summaryMount.innerHTML = `
+            <div class="glass-panel batch-summary">
+              <div class="lab-header">
+                <div>
+                  <h3 class="lab-title">Batch Results: ${score} / ${currentBatch.length} (${pct}%)</h3>
+                  <p class="lab-desc">${newlyMissed.length > 0 ? `${newlyMissed.length} missed item(s) added to Weak-Spot Review.` : "Clean sweep — zero weak spots added from this batch."}</p>
+                </div>
+                <div class="control-group">
+                  ${appState.weakSpotIds.length > 0 ? '<button class="btn-amber" id="openWeakCardsBtn" type="button">Open Weak-Spot Cards</button>' : ""}
+                  <button class="btn-primary" id="nextBatchQuickBtn" type="button">Next 5 Questions</button>
+                </div>
+              </div>
+            </div>
+          `;
+          const openWeakBtn = document.getElementById("openWeakCardsBtn");
+          if (openWeakBtn) {
+            openWeakBtn.addEventListener("click", () => {
+              appState.moduleFilter = "weak";
+              switchTab("explorer");
+              renderConceptCards();
+            });
+          }
+          const nextQuickBtn = document.getElementById("nextBatchQuickBtn");
+          if (nextQuickBtn) {
+            nextQuickBtn.addEventListener("click", () => dealQuizBatch());
+          }
+        }
+      }
+
+      /* =========================================================
+         10. NAVIGATION & WIRING
+         ========================================================= */
+      function switchTab(tabName) {
+        appState.activeTab = tabName;
+        saveState();
+        document.querySelectorAll(".nav-tab").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".section-view").forEach((v) => {
+          v.classList.toggle("active", v.id === "view-" + tabName);
+        });
+      }
+
+      function bindGlobalEvents() {
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        const weakHeaderBtn = document.getElementById("weakHeaderBtn");
+        if (weakHeaderBtn) {
+          weakHeaderBtn.addEventListener("click", () => {
+            appState.moduleFilter = "weak";
+            switchTab("explorer");
+            renderConceptCards();
+          });
+        }
+
+        const searchEl = document.getElementById("conceptSearchInput");
+        if (searchEl) {
+          searchEl.value = appState.searchQuery || "";
+          searchEl.addEventListener("input", () => {
+            appState.searchQuery = searchEl.value;
+            renderConceptCards();
+          });
+        }
+
+        const trapFilterBtn = document.getElementById("examTrapFilterBtn");
+        if (trapFilterBtn) {
+          trapFilterBtn.addEventListener("click", () => {
+            appState.examTrapsOnly = !appState.examTrapsOnly;
+            renderConceptCards();
+          });
+        }
+
+        document.querySelectorAll("#moduleFilterChips .filter-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            appState.moduleFilter = chip.getAttribute("data-module");
+            renderConceptCards();
+          });
+        });
+
+        // Practice Lab: Transcription & Codons
+        document.querySelectorAll("[data-seqpreset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-seqpreset]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            const seq = "3'-" + btn.getAttribute("data-seqpreset") + "-5'";
+            const inp = document.getElementById("templateSeqInput");
+            if (inp) inp.value = seq;
+            renderTranscriptionLab(seq);
+          });
+        });
+
+        const runTranscribeBtn = document.getElementById("runTranscribeBtn");
+        const seqInputEl = document.getElementById("templateSeqInput");
+        if (runTranscribeBtn) runTranscribeBtn.addEventListener("click", () => renderTranscriptionLab());
+        if (seqInputEl) seqInputEl.addEventListener("input", () => renderTranscriptionLab());
+
+        const syncSeqBtn = document.getElementById("syncSeqTo3DBtn");
+        if (syncSeqBtn) {
+          syncSeqBtn.addEventListener("click", () => {
+            if (appState.stageCollapsed) {
+              appState.stageCollapsed = false;
+              applyStageCollapse();
+            }
+            set3DMode("tx-tl", 3);
+          });
+        }
+
+        // Practice Lab: Mendelian Cross Calculator
+        const modeARBtn = document.getElementById("modeARBtn");
+        const modeADBtn = document.getElementById("modeADBtn");
+        if (modeARBtn) {
+          modeARBtn.addEventListener("click", () => {
+            crossMode = "AR";
+            modeARBtn.classList.add("active");
+            if (modeADBtn) modeADBtn.classList.remove("active");
+            populateCrossSelectors();
+          });
+        }
+        if (modeADBtn) {
+          modeADBtn.addEventListener("click", () => {
+            crossMode = "AD";
+            modeADBtn.classList.add("active");
+            if (modeARBtn) modeARBtn.classList.remove("active");
+            populateCrossSelectors();
+          });
+        }
+
+        ["crossConditionSelect", "parent1Select", "parent2Select"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("change", renderCrossOutput);
+        });
+
+        const resetCrossBtn = document.getElementById("resetClassicCrossBtn");
+        if (resetCrossBtn) {
+          resetCrossBtn.addEventListener("click", () => populateCrossSelectors());
+        }
+
+        // Batch Quiz Controls
+        const newBatchBtn = document.getElementById("newBatchBtn");
+        if (newBatchBtn) newBatchBtn.addEventListener("click", () => dealQuizBatch());
+
+        const quizFilterEl = document.getElementById("quizTopicFilter");
+        if (quizFilterEl) quizFilterEl.addEventListener("change", () => dealQuizBatch());
+
+        const submitBatchBtn = document.getElementById("submitBatchBtn");
+        if (submitBatchBtn) submitBatchBtn.addEventListener("click", submitQuizBatch);
+
+        const clearWeakBtn = document.getElementById("clearWeakSpotsBtn");
+        if (clearWeakBtn) {
+          clearWeakBtn.addEventListener("click", () => {
+            appState.weakSpotIds = [];
+            saveState();
+            renderHUDMetrics();
+            renderConceptCards();
+            if ((document.getElementById("quizTopicFilter") || {}).value === "weak") {
+              dealQuizBatch("weak");
+            }
+          });
+        }
+      }
+
+      function boot() {
+        applyStageCollapse();
+        switchTab(appState.activeTab || "explorer");
+        bindGlobalEvents();
+        renderHUDMetrics();
+        renderConceptCards();
+        renderTranscriptionLab("3'-TAC GGA CTT ACT-5'");
+        populateCrossSelectors();
+        dealQuizBatch("all");
+        init3DStage();
+      }
+
+      // Expose clean test hook without polluting behavior
+      window.__CYTOGEN_APP__ = {
+        STUDY_CARDS,
+        QUIZ_BANK,
+        transcribeAndTranslate,
+        computeCrossOutcomes,
+        set3DMode,
+        dealQuizBatch,
+        submitQuizBatch,
+        evaluateQuestion,
+        getState: () => appState,
+        setBatchAnswer: (qid, val) => { batchAnswers[qid] = val; },
+        getCurrentBatch: () => currentBatch
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
