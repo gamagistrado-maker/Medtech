@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CYTOGEN-3D // BS Medical Technology Cytogenetics Reviewer</title>
+  <link rel="stylesheet" href="styles/theme.css" />
   <link rel="stylesheet" href="styles/main.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <script src="js/data.js" defer></script>
@@ -36,18 +37,12 @@
         <button class="nav-tab" data-tab="quiz" type="button">5. Batch Quiz (5Q)</button>
       </nav>
 
-      <div class="hud-metrics">
+      <div class="topbar-actions">
         <button class="metric-pill interactive streak-pill" id="streakHeaderPill" type="button" title="View Cyto &amp; Daily Streak">
           🔥 <strong>0d</strong> &middot; 0/5
         </button>
-        <span class="metric-pill" id="reviewedPill">Reviewed: <strong>0 / 27</strong></span>
-        <span class="metric-pill" id="scorePill">Quiz: <strong>--</strong></span>
-        <button class="metric-pill interactive weak-pill" id="weakHeaderBtn" type="button" title="Open Weak-Spot Review">
-          Weak: <strong id="weakCountVal">0</strong>
-        </button>
-        <button class="btn-ghost" id="toggleSplitBtn" type="button">Hide Split Pane</button>
-        <button class="btn-ghost" id="openGuideHeaderBtn" type="button">? Guide</button>
-        <button class="btn-ghost" id="themeToggleBtn" type="button">Daylight Lab</button>
+        <button class="btn-secondary" id="toggleSplitBtn" type="button">Hide Sidebar</button>
+        <button class="btn-secondary" id="openGuideHeaderBtn" type="button">? Guide</button>
       </div>
     </div>
   </header>
@@ -58,14 +53,23 @@
 
     <!-- Mobile Quick Drawer Toggles (<768px) -->
     <div class="mobile-companion-bar">
-      <button class="btn-ghost" id="mobileCompanionBtn" type="button">Cyto &amp; Streak</button>
-      <button class="btn-ghost" id="mobileStageBtn" type="button">3D Molecular Stage</button>
+      <button class="btn-secondary" id="mobileCompanionBtn" type="button">Cyto &amp; Progress</button>
+      <button class="btn-secondary" id="mobileStageBtn" type="button">3D Molecular Stage</button>
     </div>
 
     <main class="workspace" id="workspaceRoot">
-      <!-- Left Split-View Companion Sidebar (Tablet 768px+ & Desktop; Toggleable Drawer on Mobile) -->
+      <!-- Left Split-View Companion Sidebar (Tablet 768px+ & Desktop; Drawer on Mobile) -->
       <aside class="companion-dock" id="companionDock" aria-label="Study companion and 3D stage">
-        <div class="glass-panel dock-switcher" role="tablist" aria-label="Companion panel mode">
+        <!-- Contextual Progress Summary Strip -->
+        <div class="summary-strip" aria-label="Study progress summary">
+          <span class="metric-pill" id="reviewedPill">Reviewed: <strong>0 / 27</strong></span>
+          <span class="metric-pill" id="scorePill">Quiz: <strong>--</strong></span>
+          <button class="metric-pill interactive weak-pill" id="weakHeaderBtn" type="button" title="Open Weak-Spot Review">
+            Weak: <strong id="weakCountVal">0</strong>
+          </button>
+        </div>
+
+        <div class="dock-switcher" role="tablist" aria-label="Companion panel mode">
           <button class="dock-tab-btn active" id="dockTabCompanionBtn" type="button">Cyto &amp; Topics</button>
           <button class="dock-tab-btn" id="dockTab3DBtn" type="button">3D Stage</button>
         </div>
@@ -90,8 +94,8 @@
               <div class="stage-title-wrap">
                 <span class="pulse-dot" aria-hidden="true"></span>
                 <span class="stage-label">3D Molecular Stage</span>
-                <span class="engine-badge" id="engineModeBadge">Initializing...</span>
               </div>
+              <span class="engine-badge" id="engineModeBadge">Initializing...</span>
             </div>
 
             <div class="stage-mode-pills" role="tablist" aria-label="3D view modes">
@@ -106,18 +110,20 @@
                 <span class="hud-tag mono" id="stageHudMode">TX/TL // STEP 1/4</span>
                 <span class="hud-tag">Drag Orbit &middot; Scroll Zoom</span>
               </div>
-              <div class="canvas-controls">
-                <div class="control-group">
-                  <button class="mini-ctrl active" id="playPauseBtn" type="button">Pause</button>
-                  <button class="mini-ctrl active" id="autoRotateBtn" type="button">Auto-Orbit: On</button>
-                  <button class="mini-ctrl" id="resetCamBtn" type="button">Reset</button>
-                </div>
-                <div class="control-group">
-                  <button class="mini-ctrl" id="zoomOutBtn" type="button">-</button>
-                  <button class="mini-ctrl" id="zoomInBtn" type="button">+</button>
-                  <button class="mini-ctrl" id="prevStepBtn" type="button">&lsaquo; Prev</button>
-                  <button class="mini-ctrl" id="nextStepBtn" type="button">Next &rsaquo;</button>
-                </div>
+            </div>
+
+            <!-- Touch-safe 3D controls organized cleanly beneath canvas -->
+            <div class="stage-controls-bar">
+              <div class="control-group">
+                <button class="mini-ctrl active" id="playPauseBtn" type="button">Pause</button>
+                <button class="mini-ctrl active" id="autoRotateBtn" type="button">Orbit: On</button>
+                <button class="mini-ctrl" id="resetCamBtn" type="button">Reset</button>
+              </div>
+              <div class="control-group">
+                <button class="mini-ctrl" id="zoomOutBtn" type="button" aria-label="Zoom out">&minus;</button>
+                <button class="mini-ctrl" id="zoomInBtn" type="button" aria-label="Zoom in">+</button>
+                <button class="mini-ctrl" id="prevStepBtn" type="button">&lsaquo; Prev</button>
+                <button class="mini-ctrl" id="nextStepBtn" type="button">Next &rsaquo;</button>
               </div>
             </div>
 
@@ -139,18 +145,26 @@
         <!-- TAB 2: INTERACTIVE MIND MAP + OUTLINE FALLBACK -->
         <div class="section-view" id="view-mindmap">
           <div class="glass-panel mindmap-toolbar">
-            <div>
-              <h2 class="lab-title">Interactive Cytogenetics Mind Map</h2>
-              <p class="lab-desc">Pan, zoom, expand/collapse branches, or toggle Outline View on smaller screens.</p>
+            <div class="mindmap-toolbar-row">
+              <div>
+                <h2 class="lab-title">Interactive Cytogenetics Mind Map</h2>
+                <p class="lab-desc">Pan, zoom, expand/collapse branches, or switch to Outline List on narrow screens.</p>
+              </div>
+              <div class="mm-segmented" role="group" aria-label="Mind map display mode">
+                <button class="btn-ghost active" id="mmModeGraphBtn" type="button">Mind Map</button>
+                <button class="btn-ghost" id="mmModeOutlineBtn" type="button">Outline List</button>
+              </div>
             </div>
-            <div class="control-group">
-              <button class="btn-ghost active" id="mmModeGraphBtn" type="button">Mind Map View</button>
-              <button class="btn-ghost" id="mmModeOutlineBtn" type="button">Outline / List View</button>
-              <button class="btn-ghost" id="mmZoomOutBtn" type="button">Zoom −</button>
-              <button class="btn-ghost" id="mmZoomInBtn" type="button">Zoom +</button>
-              <button class="btn-ghost" id="mmFitBtn" type="button">Fit / Reset</button>
-              <button class="btn-ghost" id="mmExpandAllBtn" type="button">Expand All</button>
-              <button class="btn-ghost" id="mmCollapseAllBtn" type="button">Collapse All</button>
+            <div class="mindmap-toolbar-row">
+              <div class="control-group mm-graph-tools" id="mmGraphTools">
+                <button class="btn-secondary" id="mmZoomOutBtn" type="button">Zoom &minus;</button>
+                <button class="btn-secondary" id="mmFitBtn" type="button">Fit / Reset</button>
+                <button class="btn-secondary" id="mmZoomInBtn" type="button">Zoom +</button>
+              </div>
+              <div class="control-group">
+                <button class="btn-secondary" id="mmExpandAllBtn" type="button">Expand All</button>
+                <button class="btn-secondary" id="mmCollapseAllBtn" type="button">Collapse All</button>
+              </div>
             </div>
           </div>
 
@@ -165,7 +179,7 @@
               <div class="search-box">
                 <input class="search-input" id="conceptSearchInput" type="search" placeholder="Search concepts, genes (HTT, CFTR, HBB, F8, DMD, FGFR3, PAH, TYR), lab tests..." />
               </div>
-              <button class="btn-ghost" id="examTrapFilterBtn" type="button">Exam Traps Only</button>
+              <button class="btn-secondary" id="examTrapFilterBtn" type="button">Exam Traps Only</button>
             </div>
             <div class="filter-chips" id="moduleFilterChips">
               <button class="filter-chip active" data-module="all" type="button">All Modules (27)</button>
@@ -188,7 +202,7 @@
                 <h2 class="lab-title">Transcription &amp; Codon Builder</h2>
                 <p class="lab-desc">Enter a <span class="mono">3'&rarr;5'</span> DNA template strand to transcribe <span class="mono">5'&rarr;3'</span> mRNA (<span class="mono">A&rarr;U, T&rarr;A, C&rarr;G, G&rarr;C</span>), identify <span class="mono">AUG</span> start &amp; stop codons (<span class="mono">UAA, UAG, UGA</span>), and inspect <span class="mono">3'&rarr;5'</span> tRNA anticodons.</p>
               </div>
-              <button class="btn-ghost" id="syncSeqTo3DBtn" type="button">Sync 3D Ribosome View</button>
+              <button class="btn-secondary" id="syncSeqTo3DBtn" type="button">Sync 3D Ribosome</button>
             </div>
 
             <div class="preset-row">
@@ -215,8 +229,8 @@
                 <p class="lab-desc">Interactive Punnett analysis centered on the classic autosomal recessive <span class="mono">Aa &times; Aa</span> cross (<span class="mono">25% aa</span> affected, <span class="mono">50% Aa</span> carrier, <span class="mono">25% AA</span> unaffected non-carrier), plus autosomal dominant <span class="mono">Hh &times; hh</span> comparison.</p>
               </div>
               <div class="control-group">
-                <button class="btn-ghost active" id="modeARBtn" type="button">Autosomal Recessive (Aa &times; Aa)</button>
-                <button class="btn-ghost" id="modeADBtn" type="button">Autosomal Dominant (Hh &times; hh)</button>
+                <button class="btn-secondary active" id="modeARBtn" type="button">Autosomal Recessive (Aa &times; Aa)</button>
+                <button class="btn-secondary" id="modeADBtn" type="button">Autosomal Dominant (Hh &times; hh)</button>
               </div>
             </div>
 
@@ -233,7 +247,7 @@
                 <label class="field-label" for="parent2Select">Parent 2 Genotype</label>
                 <select class="select-input" id="parent2Select"></select>
               </div>
-              <button class="btn-amber" id="resetClassicCrossBtn" type="button">Reset Standard Cross</button>
+              <button class="btn-tint" id="resetClassicCrossBtn" type="button">Reset Standard Cross</button>
             </div>
 
             <div class="cross-grid">
@@ -269,7 +283,7 @@
           <div class="glass-panel quiz-footer">
             <div class="brand-sub" id="quizFooterHint">Answer all 5 questions and submit to score, catch exam traps, update Weak-Spot Review, and earn +2 daily streak steps.</div>
             <div class="control-group">
-              <button class="btn-amber" id="clearWeakSpotsBtn" type="button">Clear Weak Spots</button>
+              <button class="btn-tint" id="clearWeakSpotsBtn" type="button">Clear Weak Spots</button>
               <button class="btn-primary" id="submitBatchBtn" type="button">Submit Batch (5 Questions)</button>
             </div>
           </div>

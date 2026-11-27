@@ -1,0 +1,74 @@
+/* ==========================================================================
+   CYTOGEN-3D // Centralized Warm Rose & Cream Design System Tokens
+   ========================================================================== */
+
+:root {
+  /* Core Four-Color Palette */
+  --color-primary: #CB7087;         /* Dusty Rose / Berry: primary CTAs, active nav, progress fills, focus rings */
+  --color-primary-hover: #B65A72;   /* Deepened rose hover state */
+  --color-primary-active: #9F485F;  /* Pressed state */
+  --color-primary-text: #8F374F;    /* High-contrast berry text on cream/ivory */
+  --color-secondary: #EDBECA;       /* Soft Blush Pink: secondary buttons, borders, active pills, dividers */
+  --color-tint: #FFD6DC;            /* Petal Pink: callouts, selected cards, badge fills, modal headers */
+  --color-canvas: #FFF1E4;          /* Warm Cream: base page background canvas */
+
+  /* Derived Contrast & Surface Tokens */
+  --color-text-primary: #2E1A21;    /* Deep Espresso Plum: WCAG AAA headings & body copy */
+  --color-text-muted: #6B4A54;      /* Muted Mauve-Brown: captions, placeholders, helper labels */
+  --color-surface: #FFF9F4;         /* Warm Ivory: elevated cards, panels, inputs */
+  --color-surface-soft: #FFF5EC;    /* Subtle ivory recess for nested containers */
+  --color-on-primary: #FFF9F4;      /* Warm Ivory text/icons on #CB7087 primary buttons */
+
+  /* Warm Semantic Status Tokens */
+  --status-success-bg: #E6F4EC;
+  --status-success-border: #9CCBAE;
+  --status-success-text: #1F5E3B;
+
+  --status-warn-bg: #FFF3D6;
+  --status-warn-border: #E5C27D;
+  --status-warn-text: #7A4E0B;
+
+  --status-danger-bg: #FDE4E9;
+  --status-danger-border: #E598AC;
+  --status-danger-text: #962744;
+
+  /* Module Badge Accents */
+  --mod-disorders-bg: #FFD6DC;
+  --mod-disorders-text: #8F374F;
+  --mod-lab-bg: #E2F1EE;
+  --mod-lab-text: #245B56;
+  --mod-rdna-bg: #FFF0D4;
+  --mod-rdna-text: #7D4B12;
+  --mod-txtl-bg: #E6F4EC;
+  --mod-txtl-text: #1F5E3B;
+
+  /* 8px Spacing Scale */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+
+  /* Radii */
+  --radius-card: 16px;
+  --radius-panel: 12px;
+  --radius-control: 10px;
+  --radius-sm: 8px;
+  --radius-pill: 9999px;
+
+  /* Rose-Tinted Elevation Shadows */
+  --shadow-sm: 0 2px 8px rgba(203, 112, 135, 0.10);
+  --shadow-md: 0 8px 24px rgba(203, 112, 135, 0.12);
+  --shadow-lg: 0 16px 36px rgba(203, 112, 135, 0.16);
+  --focus-ring: 0 0 0 3px rgba(203, 112, 135, 0.32);
+
+  /* Typography & Ergonomics */
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+  --tap-min: 44px;
+
+  /* Safe-Area Insets */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}

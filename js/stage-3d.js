@@ -70,7 +70,7 @@
         {
           short: "1. Gene ID",
           title: "Step 1: Gene Identification (Target Gene & Plasmid Vector)",
-          desc: "Identify the target human insulin coding sequence (amber) alongside the circular bacterial plasmid vector (cyan)."
+          desc: "Identify the target human insulin coding sequence (amber) alongside the circular bacterial plasmid vector (rose)."
         },
         {
           short: "2. Cut (Sticky/Blunt)",
@@ -138,19 +138,19 @@
       const { THREE, rootGroup } = threeCtx;
       clearThreeGroup(rootGroup);
 
-      const cyanMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.18 });
-      const tealMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.35, metalness: 0.18 });
-      const amberMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.35, metalness: 0.2 });
-      const roseMat = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.35, metalness: 0.2 });
-      const slateMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.1 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, roughness: 0.2 });
+      const roseMat = new THREE.MeshStandardMaterial({ color: 0xCB7087, roughness: 0.35, metalness: 0.16 });
+      const sageMat = new THREE.MeshStandardMaterial({ color: 0x2C6B66, roughness: 0.35, metalness: 0.16 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xC97A2B, roughness: 0.35, metalness: 0.18 });
+      const plumMat = new THREE.MeshStandardMaterial({ color: 0x962744, roughness: 0.35, metalness: 0.18 });
+      const mauveMat = new THREE.MeshStandardMaterial({ color: 0x6B4A54, roughness: 0.5, metalness: 0.1 });
+      const tintGlassMat = new THREE.MeshStandardMaterial({ color: 0xEDBECA, transparent: true, opacity: 0.36, roughness: 0.25 });
 
       if (stageState.mode === "tx-tl") {
         if (stageState.step === 0 || stageState.step === 1) {
           const rungs = 12;
           const sphereGeo = new THREE.SphereGeometry(0.18, 14, 14);
           const rungGeo = new THREE.CylinderGeometry(0.055, 0.055, 2.2, 8);
-          const baseMats = [cyanMat, tealMat, amberMat, roseMat];
+          const baseMats = [roseMat, sageMat, goldMat, plumMat];
           for (let i = 0; i < rungs; i++) {
             const t = (i - (rungs - 1) / 2) * 0.55;
             const angle = i * 0.58;
@@ -158,9 +158,9 @@
             const r = 1.15 * bubbleBoost;
             const x1 = Math.cos(angle) * r;
             const z1 = Math.sin(angle) * r;
-            const n1 = new THREE.Mesh(sphereGeo, cyanMat);
+            const n1 = new THREE.Mesh(sphereGeo, roseMat);
             n1.position.set(t, x1, z1);
-            const n2 = new THREE.Mesh(sphereGeo, slateMat);
+            const n2 = new THREE.Mesh(sphereGeo, mauveMat);
             n2.position.set(t, -x1, -z1);
             rootGroup.add(n1, n2);
             if (bubbleBoost === 1.0) {
@@ -170,54 +170,54 @@
               bar.rotation.x = angle;
               rootGroup.add(bar);
             } else {
-              const mrnaNode = new THREE.Mesh(sphereGeo, tealMat);
+              const mrnaNode = new THREE.Mesh(sphereGeo, sageMat);
               mrnaNode.position.set(t, x1 * 0.35, z1 * 0.35 + 0.55);
               rootGroup.add(mrnaNode);
             }
           }
           if (stageState.step === 1) {
-            const pol = new THREE.Mesh(new THREE.SphereGeometry(1.45, 20, 18), glassMat);
+            const pol = new THREE.Mesh(new THREE.SphereGeometry(1.45, 20, 18), tintGlassMat);
             pol.position.set(0.2, 0, 0.1);
             rootGroup.add(pol);
           }
         } else if (stageState.step === 2) {
-          const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.45), amberMat);
+          const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.45), goldMat);
           cap.position.set(-3.4, 0.3, 0);
           rootGroup.add(cap);
           for (let i = 0; i < 11; i++) {
             const isIntron = i >= 4 && i <= 6;
-            const exonNode = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.38, 0.38), isIntron ? roseMat : tealMat);
+            const exonNode = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.38, 0.38), isIntron ? plumMat : sageMat);
             exonNode.position.set(-2.6 + i * 0.54, isIntron ? 1.15 : 0.3, isIntron ? 0.5 : 0);
             rootGroup.add(exonNode);
           }
-          const spliceRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 12, 28), cyanMat);
+          const spliceRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 12, 28), roseMat);
           spliceRing.position.set(0.1, 1.0, 0.25);
           rootGroup.add(spliceRing);
           for (let a = 0; a < 4; a++) {
-            const polyA = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), amberMat);
+            const polyA = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), goldMat);
             polyA.position.set(3.4 + a * 0.36, 0.3, 0);
             rootGroup.add(polyA);
           }
         } else {
-          const largeSub = new THREE.Mesh(new THREE.SphereGeometry(1.9, 22, 18), glassMat);
+          const largeSub = new THREE.Mesh(new THREE.SphereGeometry(1.9, 22, 18), tintGlassMat);
           largeSub.scale.set(1.35, 0.9, 0.95);
           largeSub.position.set(0, 0.7, 0);
-          const smallSub = new THREE.Mesh(new THREE.SphereGeometry(1.55, 20, 16), glassMat);
+          const smallSub = new THREE.Mesh(new THREE.SphereGeometry(1.55, 20, 16), tintGlassMat);
           smallSub.scale.set(1.4, 0.55, 0.9);
           smallSub.position.set(0, -1.05, 0);
           rootGroup.add(largeSub, smallSub);
           for (let i = -5; i <= 5; i++) {
-            const base = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 0.25), i % 3 === 0 ? amberMat : tealMat);
+            const base = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 0.25), i % 3 === 0 ? goldMat : sageMat);
             base.position.set(i * 0.52, -0.45, 0.2);
             rootGroup.add(base);
           }
           [-1.0, 0.0, 1.0].forEach((sx, idx) => {
-            const trna = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.45, 10), [slateMat, tealMat, amberMat][idx]);
+            const trna = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.45, 10), [mauveMat, sageMat, goldMat][idx]);
             trna.position.set(sx, 0.55, 0.15);
             rootGroup.add(trna);
           });
           for (let p = 0; p < 4; p++) {
-            const aa = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), amberMat);
+            const aa = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 12), roseMat);
             aa.position.set(-0.2 + p * 0.35, 1.7 + p * 0.36, 0.1);
             rootGroup.add(aa);
           }
@@ -229,10 +229,10 @@
           upper.position.set(0, 0.95 * scaleY, 0);
           const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.85 * scaleY, 14), colorMat);
           lower.position.set(0, -1.05 * scaleY, 0);
-          const centro = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), amberMat);
+          const centro = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 14), goldMat);
           g.add(upper, lower, centro);
           if (opts && opts.dupBand) {
-            const dup = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.65, 14), amberMat);
+            const dup = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.65, 14), goldMat);
             dup.position.set(0, -0.7, 0);
             g.add(dup);
           }
@@ -241,7 +241,7 @@
             lower.position.y = -0.65;
           }
           if (opts && opts.invBand) {
-            const inv = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.56), roseMat);
+            const inv = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.56), plumMat);
             inv.position.set(0, -0.95, 0);
             inv.rotation.y = 0.6;
             g.add(inv);
@@ -255,51 +255,51 @@
           return g;
         };
         if (stageState.step === 0) {
-          rootGroup.add(buildChrom(-0.85, 0, cyanMat, 1.0), buildChrom(0.85, 0, tealMat, 1.0));
+          rootGroup.add(buildChrom(-0.85, 0, roseMat, 1.0), buildChrom(0.85, 0, sageMat, 1.0));
         } else if (stageState.step === 1) {
-          rootGroup.add(buildChrom(-1.55, 0, cyanMat, 1.0), buildChrom(0.0, 0, tealMat, 1.0), buildChrom(1.55, 0, amberMat, 1.0));
+          rootGroup.add(buildChrom(-1.55, 0, roseMat, 1.0), buildChrom(0.0, 0, sageMat, 1.0), buildChrom(1.55, 0, goldMat, 1.0));
         } else if (stageState.step === 2) {
-          rootGroup.add(buildChrom(0, 0, cyanMat, 1.05));
+          rootGroup.add(buildChrom(0, 0, roseMat, 1.05));
         } else if (stageState.step === 3) {
-          rootGroup.add(buildChrom(-1.5, 0, cyanMat, 1.05), buildChrom(0.0, 0, cyanMat, 1.05), buildChrom(1.45, -0.25, amberMat, 0.62));
+          rootGroup.add(buildChrom(-1.5, 0, roseMat, 1.05), buildChrom(0.0, 0, roseMat, 1.05), buildChrom(1.45, -0.25, goldMat, 0.62));
         } else if (stageState.step === 4) {
-          rootGroup.add(buildChrom(-1.35, 0, roseMat, 1.0, { delGap: true }), buildChrom(1.35, 0, tealMat, 1.0, { dupBand: true }));
+          rootGroup.add(buildChrom(-1.35, 0, plumMat, 1.0, { delGap: true }), buildChrom(1.35, 0, sageMat, 1.0, { dupBand: true }));
         } else {
           rootGroup.add(
-            buildChrom(-1.6, 0, cyanMat, 1.0, { invBand: true }),
-            buildChrom(0.65, 0, tealMat, 0.9, { transCap: amberMat }),
-            buildChrom(1.85, 0, amberMat, 0.85, { transCap: tealMat })
+            buildChrom(-1.6, 0, roseMat, 1.0, { invBand: true }),
+            buildChrom(0.65, 0, sageMat, 0.9, { transCap: goldMat }),
+            buildChrom(1.85, 0, goldMat, 0.85, { transCap: sageMat })
           );
         }
       } else if (stageState.mode === "rdna") {
         const ringGeo = new THREE.TorusGeometry(2.15, 0.16, 16, 48, stageState.step === 1 ? Math.PI * 1.68 : Math.PI * 2);
-        const plasmid = new THREE.Mesh(ringGeo, cyanMat);
+        const plasmid = new THREE.Mesh(ringGeo, roseMat);
         plasmid.rotation.z = stageState.step === 1 ? 0.5 : 0;
         rootGroup.add(plasmid);
         const insertGeo = new THREE.TorusGeometry(2.15, 0.2, 16, 18, Math.PI * 0.34);
         if (stageState.step === 0) {
-          const targetBar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.4, 14), amberMat);
+          const targetBar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.4, 14), goldMat);
           targetBar.rotation.z = Math.PI / 2;
           targetBar.position.set(0, 3.1, 0);
           rootGroup.add(targetBar);
         } else if (stageState.step === 1) {
-          const cutGene = new THREE.Mesh(insertGeo, amberMat);
+          const cutGene = new THREE.Mesh(insertGeo, goldMat);
           cutGene.position.set(0, 1.15, 0.4);
           cutGene.rotation.z = -0.5;
           rootGroup.add(cutGene);
         } else if (stageState.step >= 2) {
-          const joinedGene = new THREE.Mesh(insertGeo, amberMat);
+          const joinedGene = new THREE.Mesh(insertGeo, goldMat);
           joinedGene.rotation.z = -0.5;
           rootGroup.add(joinedGene);
           if (stageState.step >= 3) {
-            const hostShell = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 20), glassMat);
+            const hostShell = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 20), tintGlassMat);
             hostShell.scale.set(1.28, 0.92, 0.92);
             rootGroup.add(hostShell);
           }
           if (stageState.step === 4) {
             for (let m = 0; m < 7; m++) {
               const a = (m / 7) * Math.PI * 2;
-              const ins = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), tealMat);
+              const ins = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), sageMat);
               ins.position.set(Math.cos(a) * 4.1, Math.sin(a) * 2.4, (m % 2 === 0 ? 0.7 : -0.7));
               rootGroup.add(ins);
             }
@@ -330,8 +330,8 @@
       const h = fallbackCanvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(203, 112, 135, 0.16)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.36, 0, Math.PI * 2);
       ctx.stroke();
@@ -364,52 +364,52 @@
             const open = (stageState.step === 1 && i >= 2 && i <= 9) ? 1.55 : 1.0;
             const y1 = Math.sin(ang) * 1.15 * open;
             const z1 = Math.cos(ang) * 1.15 * open;
-            if (prev1) addLine(prev1.x, prev1.y, prev1.z, x, y1, z1, 3, "#38bdf8");
-            if (prev2) addLine(prev2.x, prev2.y, prev2.z, x, -y1, -z1, 2.5, "#64748b");
+            if (prev1) addLine(prev1.x, prev1.y, prev1.z, x, y1, z1, 3, "#CB7087");
+            if (prev2) addLine(prev2.x, prev2.y, prev2.z, x, -y1, -z1, 2.5, "#6B4A54");
             if (open === 1.0) {
-              addLine(x, y1, z1, x, -y1, -z1, 2.5, i % 2 === 0 ? "#2dd4bf" : "#fbbf24");
+              addLine(x, y1, z1, x, -y1, -z1, 2.5, i % 2 === 0 ? "#2C6B66" : "#C97A2B");
             } else {
               const my = y1 * 0.25 + 0.35;
               const mz = z1 * 0.25 + 0.8;
-              if (prevM) addLine(prevM.x, prevM.y, prevM.z, x, my, mz, 3.2, "#2dd4bf");
-              addSphere(x, my, mz, 1.1, "#2dd4bf", mrnaBases[i]);
+              if (prevM) addLine(prevM.x, prevM.y, prevM.z, x, my, mz, 3.2, "#2C6B66");
+              addSphere(x, my, mz, 1.1, "#2C6B66", mrnaBases[i]);
               prevM = { x, y: my, z: mz };
             }
-            addSphere(x, y1, z1, 1.05, "#38bdf8", templateBases[i]);
-            addSphere(x, -y1, -z1, 0.95, "#94a3b8", codingBases[i]);
+            addSphere(x, y1, z1, 1.05, "#CB7087", templateBases[i]);
+            addSphere(x, -y1, -z1, 0.95, "#6B4A54", codingBases[i]);
             prev1 = { x, y: y1, z: z1 };
             prev2 = { x, y: -y1, z: -z1 };
           }
-          addText(-3.9, 2.3, 0, "Template 3'->5'", "#38bdf8");
-          if (stageState.step === 1) addText(0, -2.35, 0, "RNA Pol -> 5'-AUG CCU GAA UGA-3'", "#2dd4bf");
+          addText(-3.9, 2.3, 0, "Template 3'->5'", "#8F374F");
+          if (stageState.step === 1) addText(0, -2.35, 0, "RNA Pol -> 5'-AUG CCU GAA UGA-3'", "#245B56");
         } else if (stageState.step === 2) {
-          addSphere(-3.6, 0, 0, 1.8, "#fbbf24", "5' Cap");
-          addLine(-3.2, 0, 0, -1.2, 0, 0, 6, "#2dd4bf");
-          addText(-2.2, -0.55, 0, "Exon 1", "#2dd4bf");
+          addSphere(-3.6, 0, 0, 1.8, "#C97A2B", "5' Cap");
+          addLine(-3.2, 0, 0, -1.2, 0, 0, 6, "#2C6B66");
+          addText(-2.2, -0.55, 0, "Exon 1", "#245B56");
           for (let k = 0; k < 10; k++) {
             const a1 = (k / 10) * Math.PI;
             const a2 = ((k + 1) / 10) * Math.PI;
-            addLine(-1.2 + Math.cos(Math.PI - a1) * 1.1 + 1.1, Math.sin(a1) * 1.7, 0.2, -1.2 + Math.cos(Math.PI - a2) * 1.1 + 1.1, Math.sin(a2) * 1.7, 0.2, 3.5, "#fb7185", true);
+            addLine(-1.2 + Math.cos(Math.PI - a1) * 1.1 + 1.1, Math.sin(a1) * 1.7, 0.2, -1.2 + Math.cos(Math.PI - a2) * 1.1 + 1.1, Math.sin(a2) * 1.7, 0.2, 3.5, "#962744", true);
           }
-          addText(0, 2.15, 0.2, "Intron Excised (Spliceosome)", "#fb7185");
-          addLine(1.0, 0, 0, 2.9, 0, 0, 6, "#2dd4bf");
-          addText(1.95, -0.55, 0, "Exon 2", "#2dd4bf");
-          for (let p = 0; p < 4; p++) addSphere(3.25 + p * 0.42, 0, 0, 0.95, "#fbbf24", p === 1 ? "Poly-A" : "A");
+          addText(0, 2.15, 0.2, "Intron Excised (Spliceosome)", "#962744");
+          addLine(1.0, 0, 0, 2.9, 0, 0, 6, "#2C6B66");
+          addText(1.95, -0.55, 0, "Exon 2", "#245B56");
+          for (let p = 0; p < 4; p++) addSphere(3.25 + p * 0.42, 0, 0, 0.95, "#C97A2B", p === 1 ? "Poly-A" : "A");
         } else {
-          addText(0, 2.35, 0, "Large Ribosomal Subunit", "#94a3b8");
-          addText(0, -2.3, 0, "Small Subunit | mRNA 5'->3'", "#38bdf8");
-          for (let i = -5; i <= 5; i++) addSphere(i * 0.62, -0.85, 0.2, 0.9, i === 0 ? "#34d399" : "#2dd4bf");
+          addText(0, 2.35, 0, "Large Ribosomal Subunit", "#6B4A54");
+          addText(0, -2.3, 0, "Small Subunit | mRNA 5'->3'", "#2E1A21");
+          for (let i = -5; i <= 5; i++) addSphere(i * 0.62, -0.85, 0.2, 0.9, i === 0 ? "#1F5E3B" : "#2C6B66");
           [
-            { x: -1.35, name: "E", col: "#64748b", anti: "Exit" },
-            { x: 0.0, name: "P", col: "#2dd4bf", anti: "3'-UAC-5'" },
-            { x: 1.35, name: "A", col: "#fbbf24", anti: "3'-GGA-5'" }
+            { x: -1.35, name: "E", col: "#6B4A54", anti: "Exit" },
+            { x: 0.0, name: "P", col: "#2C6B66", anti: "3'-UAC-5'" },
+            { x: 1.35, name: "A", col: "#CB7087", anti: "3'-GGA-5'" }
           ].forEach((s) => {
             addLine(s.x, -0.55, 0.1, s.x, 1.05, 0.1, 8, s.col);
             addText(s.x, 1.45, 0.1, s.name + " site", s.col);
             addText(s.x, -1.45, 0.2, s.anti, s.col);
           });
           ["Met", "Pro", "Glu"].forEach((aa, idx) => {
-            addSphere(idx * 0.55, 1.65 + idx * 0.45 + Math.sin(tNow * 2 + idx) * 0.08, 0.3, 1.15, "#fbbf24", aa);
+            addSphere(idx * 0.55, 1.65 + idx * 0.45 + Math.sin(tNow * 2 + idx) * 0.08, 0.3, 1.15, "#CB7087", aa);
           });
         }
       } else if (stageState.mode === "chrom") {
@@ -419,7 +419,7 @@
           addLine(cx, topY, 0, cx, 0.15, 0, 12, col);
           if (opts && opts.inv) {
             addLine(cx, -0.15, 0, cx, -0.85, 0, 12, col);
-            addLine(cx, -0.85, 0.15, cx, -1.55, 0.15, 13, "#fb7185");
+            addLine(cx, -0.85, 0.15, cx, -1.55, 0.15, 13, "#962744");
             addLine(cx, -1.55, 0, cx, botY, 0, 12, col);
           } else if (opts && opts.transColor) {
             addLine(cx, -0.15, 0, cx, -1.1, 0, 12, col);
@@ -427,33 +427,33 @@
           } else {
             addLine(cx, -0.15, 0, cx, botY, 0, 12, col);
           }
-          addSphere(cx, 0, 0.15, 1.35, "#fbbf24");
+          addSphere(cx, 0, 0.15, 1.35, "#C97A2B");
           [-1.3, -0.7, 0.7, 1.3].forEach((by) => {
-            if (by > botY && by < topY) addLine(cx - 0.24, by, 0.22, cx + 0.24, by, 0.22, 3, "#090d16");
+            if (by > botY && by < topY) addLine(cx - 0.24, by, 0.22, cx + 0.24, by, 0.22, 3, "#FFF9F4");
           });
-          if (opts && opts.dup) addLine(cx + 0.35, -0.45, 0.2, cx + 0.35, -1.25, 0.2, 9, "#fbbf24");
+          if (opts && opts.dup) addLine(cx + 0.35, -0.45, 0.2, cx + 0.35, -1.25, 0.2, 9, "#C97A2B");
         };
         if (stageState.step === 0) {
-          drawChrom(-1.0, "#38bdf8"); drawChrom(1.0, "#2dd4bf");
-          addText(0, -2.55, 0, "Homologous Pair (2n)", "#e2e8f0");
+          drawChrom(-1.0, "#CB7087"); drawChrom(1.0, "#2C6B66");
+          addText(0, -2.55, 0, "Homologous Pair (2n)", "#2E1A21");
         } else if (stageState.step === 1) {
-          drawChrom(-1.7, "#38bdf8"); drawChrom(0, "#2dd4bf"); drawChrom(1.7, "#fbbf24");
-          addText(0, -2.55, 0, "Trisomy (3 Copies — Nondisjunction)", "#fbbf24");
+          drawChrom(-1.7, "#CB7087"); drawChrom(0, "#2C6B66"); drawChrom(1.7, "#C97A2B");
+          addText(0, -2.55, 0, "Trisomy (3 Copies — Nondisjunction)", "#8F374F");
         } else if (stageState.step === 2) {
-          drawChrom(0, "#38bdf8");
-          addText(0, -2.55, 0, "Turner Syndrome: 45,X (Monosomy X)", "#38bdf8");
+          drawChrom(0, "#CB7087");
+          addText(0, -2.55, 0, "Turner Syndrome: 45,X (Monosomy X)", "#8F374F");
         } else if (stageState.step === 3) {
-          drawChrom(-1.6, "#38bdf8"); drawChrom(0, "#38bdf8"); drawChrom(1.6, "#fbbf24", { shortBottom: true });
-          addText(0, -2.55, 0, "Klinefelter Syndrome: 47,XXY", "#fbbf24");
+          drawChrom(-1.6, "#CB7087"); drawChrom(0, "#CB7087"); drawChrom(1.6, "#C97A2B", { shortBottom: true });
+          addText(0, -2.55, 0, "Klinefelter Syndrome: 47,XXY", "#8F374F");
         } else if (stageState.step === 4) {
-          drawChrom(-1.4, "#fb7185", { shortBottom: true }); drawChrom(1.4, "#2dd4bf", { dup: true });
-          addText(-1.4, -2.4, 0, "Deletion", "#fb7185"); addText(1.4, -2.4, 0, "Duplication", "#fbbf24");
+          drawChrom(-1.4, "#962744", { shortBottom: true }); drawChrom(1.4, "#2C6B66", { dup: true });
+          addText(-1.4, -2.4, 0, "Deletion", "#962744"); addText(1.4, -2.4, 0, "Duplication", "#7A4E0B");
         } else {
-          drawChrom(-1.8, "#38bdf8", { inv: true });
-          drawChrom(0.7, "#2dd4bf", { transColor: "#fbbf24" });
-          drawChrom(2.1, "#fbbf24", { transColor: "#2dd4bf" });
-          addText(-1.8, -2.45, 0, "Inversion (180°)", "#fb7185");
-          addText(1.4, -2.45, 0, "Translocation", "#2dd4bf");
+          drawChrom(-1.8, "#CB7087", { inv: true });
+          drawChrom(0.7, "#2C6B66", { transColor: "#C97A2B" });
+          drawChrom(2.1, "#C97A2B", { transColor: "#2C6B66" });
+          addText(-1.8, -2.45, 0, "Inversion (180°)", "#962744");
+          addText(1.4, -2.45, 0, "Translocation", "#245B56");
         }
       } else if (stageState.mode === "rdna") {
         const segs = 36;
@@ -466,24 +466,24 @@
           const inGap = a1 >= gapStart && a1 <= gapEnd;
           if (stageState.step === 1 && inGap) continue;
           const isInsert = stageState.step >= 2 && inGap;
-          addLine(Math.cos(a1) * R, Math.sin(a1) * R, 0, Math.cos(a2) * R, Math.sin(a2) * R, 0, isInsert ? 9 : 6, isInsert ? "#fbbf24" : "#38bdf8");
+          addLine(Math.cos(a1) * R, Math.sin(a1) * R, 0, Math.cos(a2) * R, Math.sin(a2) * R, 0, isInsert ? 9 : 6, isInsert ? "#C97A2B" : "#CB7087");
         }
         if (stageState.step === 0) {
-          addLine(-1.3, 3.1, 0, 1.3, 3.1, 0, 8, "#fbbf24");
-          addText(0, 3.55, 0, "Target Gene (Human Insulin)", "#fbbf24");
-          addText(0, 0, 0, "Plasmid Vector", "#38bdf8");
+          addLine(-1.3, 3.1, 0, 1.3, 3.1, 0, 8, "#C97A2B");
+          addText(0, 3.55, 0, "Target Gene (Human Insulin)", "#7A4E0B");
+          addText(0, 0, 0, "Plasmid Vector", "#8F374F");
         } else if (stageState.step === 1) {
           const floatY = 1.45 + Math.sin(tNow * 2) * 0.12;
-          addLine(Math.cos(0.25) * R, Math.sin(0.25) * R + floatY, 0, Math.cos(1.1) * R, Math.sin(1.1) * R + floatY, 0, 8, "#fbbf24");
-          addText(0, 0.1, 0, stageState.rdnaSticky ? "Sticky Ends (Staggered Cut)" : "Blunt Ends (Flush Cut)", "#fbbf24");
+          addLine(Math.cos(0.25) * R, Math.sin(0.25) * R + floatY, 0, Math.cos(1.1) * R, Math.sin(1.1) * R + floatY, 0, 8, "#C97A2B");
+          addText(0, 0.1, 0, stageState.rdnaSticky ? "Sticky Ends (Staggered Cut)" : "Blunt Ends (Flush Cut)", "#7A4E0B");
         } else if (stageState.step === 2) {
-          addText(0, 0.1, 0, "DNA Ligase Seals rDNA Construct", "#fbbf24");
+          addText(0, 0.1, 0, "DNA Ligase Seals rDNA Construct", "#8F374F");
         } else if (stageState.step >= 3) {
-          addText(0, -3.15, 0, "Bacterial Host Cell (Transformed)", "#2dd4bf");
+          addText(0, -3.15, 0, "Bacterial Host Cell (Transformed)", "#245B56");
           if (stageState.step === 4) {
             for (let m = 0; m < 6; m++) {
               const a = (m / 6) * Math.PI * 2 + tNow * 0.4;
-              addSphere(Math.cos(a) * 3.5, Math.sin(a) * 2.5, 0.4, 1.25, "#2dd4bf", m === 0 ? "Insulin" : "");
+              addSphere(Math.cos(a) * 3.5, Math.sin(a) * 2.5, 0.4, 1.25, "#2C6B66", m === 0 ? "Insulin" : "");
             }
           }
         }
@@ -509,11 +509,11 @@
           ctx.beginPath();
           ctx.arc(pr.p.sx, pr.p.sy, pr.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = "rgba(255,255,255,0.28)";
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = "#FFF9F4";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
           if (pr.label) {
-            ctx.fillStyle = "#090d16";
+            ctx.fillStyle = "#FFF9F4";
             ctx.font = "bold 10px Consolas, monospace";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -523,7 +523,7 @@
         } else if (pr.kind === "text") {
           ctx.save();
           ctx.fillStyle = pr.color;
-          ctx.font = "600 12px Inter, sans-serif";
+          ctx.font = "700 12px Inter, sans-serif";
           ctx.textAlign = "center";
           ctx.fillText(pr.text, pr.p.sx, pr.p.sy);
           ctx.restore();
@@ -556,7 +556,7 @@
       const viewport = document.getElementById("stageViewport");
       if (!viewport) return;
       const w = Math.max(viewport.clientWidth || 340, 260);
-      const h = Math.max(viewport.clientHeight || 300, 220);
+      const h = Math.max(viewport.clientHeight || 280, 220);
       if (threeCtx) {
         threeCtx.camera.aspect = w / h;
         threeCtx.camera.updateProjectionMatrix();
@@ -626,7 +626,7 @@
         try {
           const THREE = global.THREE;
           const width = Math.max(viewport.clientWidth || 360, 260);
-          const height = Math.max(viewport.clientHeight || 300, 220);
+          const height = Math.max(viewport.clientHeight || 280, 220);
           const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
           renderer.setSize(width, height);
           renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
@@ -635,10 +635,10 @@
 
           const scene = new THREE.Scene();
           const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
-          const ambient = new THREE.AmbientLight(0xdbeafe, 0.72);
-          const keyLight = new THREE.DirectionalLight(0x38bdf8, 1.0);
+          const ambient = new THREE.AmbientLight(0xFFF1E4, 0.88);
+          const keyLight = new THREE.DirectionalLight(0xFFFFFF, 0.95);
           keyLight.position.set(6, 8, 7);
-          const fillLight = new THREE.DirectionalLight(0xfbbf24, 0.65);
+          const fillLight = new THREE.DirectionalLight(0xFFD6DC, 0.65);
           fillLight.position.set(-7, -4, 5);
           scene.add(ambient, keyLight, fillLight);
 
@@ -659,7 +659,7 @@
         viewport.innerHTML = "";
         fallbackCanvas = document.createElement("canvas");
         fallbackCanvas.width = Math.max(viewport.clientWidth || 360, 280);
-        fallbackCanvas.height = Math.max(viewport.clientHeight || 300, 220);
+        fallbackCanvas.height = Math.max(viewport.clientHeight || 280, 220);
         viewport.appendChild(fallbackCanvas);
         fallbackCtx = fallbackCanvas.getContext ? fallbackCanvas.getContext("2d") : null;
       }
@@ -681,7 +681,7 @@
       if (autoRotateBtn) {
         autoRotateBtn.addEventListener("click", () => {
           stageState.autoRotate = !stageState.autoRotate;
-          autoRotateBtn.textContent = "Auto-Orbit: " + (stageState.autoRotate ? "On" : "Off");
+          autoRotateBtn.textContent = "Orbit: " + (stageState.autoRotate ? "On" : "Off");
           autoRotateBtn.classList.toggle("active", stageState.autoRotate);
         });
       }

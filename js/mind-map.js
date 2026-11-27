@@ -41,7 +41,7 @@
         y: rootY,
         w: 170,
         h: 48,
-        color: "#38bdf8"
+        color: "#CB7087"
       });
 
       const branchX = 360;
@@ -140,7 +140,7 @@
           </div>
           <div class="control-group" style="padding-top:4px;">
             <button class="btn-primary" id="mmJumpReviewerBtn" type="button">Review This Step</button>
-            <button class="btn-ghost" id="mmSync3DBtn" type="button">Sync 3D Visual</button>
+            <button class="btn-secondary" id="mmSync3DBtn" type="button">Sync 3D Visual</button>
           </div>
         </div>
       `;
@@ -170,8 +170,10 @@
 
       const graphBtn = document.getElementById("mmModeGraphBtn");
       const outlineBtn = document.getElementById("mmModeOutlineBtn");
+      const graphTools = document.getElementById("mmGraphTools");
       if (graphBtn) graphBtn.classList.toggle("active", mmState.viewMode === "graph");
       if (outlineBtn) outlineBtn.classList.toggle("active", mmState.viewMode === "outline");
+      if (graphTools) graphTools.classList.toggle("is-hidden", mmState.viewMode === "outline");
 
       if (mmState.viewMode === "outline") {
         mount.innerHTML = `
@@ -219,18 +221,21 @@
               <g id="mmViewportGroup" transform="translate(${mmState.panX}, ${mmState.panY}) scale(${mmState.zoom})">
                 ${layout.edges.map((e) => {
                   const mx = (e.x1 + e.x2) / 2;
-                  return `<path d="M ${e.x1} ${e.y1} C ${mx} ${e.y1}, ${mx} ${e.y2}, ${e.x2} ${e.y2}" fill="none" stroke="${e.color}" stroke-opacity="0.45" stroke-width="2" />`;
+                  return `<path d="M ${e.x1} ${e.y1} C ${mx} ${e.y1}, ${mx} ${e.y2}, ${e.x2} ${e.y2}" fill="none" stroke="${e.color}" stroke-opacity="0.55" stroke-width="2" />`;
                 }).join("")}
                 ${layout.nodes.map((n) => {
                   const isSel = n.id === mmState.selectedNodeId;
                   const r = n.kind === "leaf" ? (ratings[n.id] || "unseen") : "";
-                  const fill = isSel ? "rgba(56, 189, 248, 0.24)" : "rgba(15, 23, 42, 0.9)";
-                  const stroke = isSel ? "#fbbf24" : n.color;
+                  const isRoot = n.kind === "root";
+                  const isBranch = n.kind === "branch";
+                  const fill = isRoot ? "#CB7087" : isSel ? "#FFD6DC" : isBranch ? "#FFD6DC" : "#FFF9F4";
+                  const stroke = isRoot ? "#CB7087" : isSel ? "#CB7087" : "#EDBECA";
+                  const textColor = isRoot ? "#FFF9F4" : "#2E1A21";
                   return `
                     <g class="mm-node" data-mmnode="${escapeHtml(n.id)}" tabindex="0" role="button" aria-label="${escapeHtml(n.label)}">
-                      <rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.4 : 1.5}" />
-                      <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="#f1f5f9" font-size="11.5" font-weight="${n.kind === "leaf" ? "600" : "700"}" font-family="Inter, sans-serif">${escapeHtml(n.label)}</text>
-                      ${r === "mastered" ? `<circle cx="${n.x + n.w / 2 - 12}" cy="${n.y}" r="5" fill="#34d399" />` : r === "needs-review" ? `<circle cx="${n.x + n.w / 2 - 12}" cy="${n.y}" r="5" fill="#fb7185" />` : ""}
+                      <rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.5 : 1.5}" />
+                      <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${textColor}" font-size="11.5" font-weight="${n.kind === "leaf" ? "600" : "700"}" font-family="Inter, sans-serif">${escapeHtml(n.label)}</text>
+                      ${r === "mastered" ? `<circle cx="${n.x + n.w / 2 - 12}" cy="${n.y}" r="5" fill="#1F5E3B" />` : r === "needs-review" ? `<circle cx="${n.x + n.w / 2 - 12}" cy="${n.y}" r="5" fill="#962744" />` : ""}
                     </g>
                   `;
                 }).join("")}

@@ -18,13 +18,13 @@
     return `
       <svg class="cyto-mascot" data-mood="${mood}" viewBox="0 0 100 100" role="img" aria-label="Cyto the study cell mascot (${mood})">
         <defs>
-          <radialGradient id="cytoGrad" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#67e8f9" />
-            <stop offset="55%" stop-color="#2dd4bf" />
-            <stop offset="100%" stop-color="#0284c7" />
+          <radialGradient id="cytoGrad" cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="#FFF9F4" />
+            <stop offset="48%" stop-color="#FFD6DC" />
+            <stop offset="100%" stop-color="#EDBECA" />
           </radialGradient>
         </defs>
-        <g class="cyto-sparkles" fill="#fbbf24">
+        <g class="cyto-sparkles" fill="#CB7087">
           <path d="M16 24 L18 19 L20 24 L25 26 L20 28 L18 33 L16 28 L11 26 Z" />
           <path d="M82 22 L84 18 L86 22 L90 24 L86 26 L84 30 L82 26 L78 24 Z" />
           <circle cx="85" cy="70" r="3" />
@@ -32,28 +32,28 @@
         </g>
         <g class="cyto-body-group">
           <!-- Double-helix sprout antenna -->
-          <path d="M50 24 C46 16, 54 12, 49 6" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" />
-          <ellipse cx="43" cy="11" rx="6" ry="3.5" transform="rotate(-24 43 11)" fill="#34d399" />
-          <ellipse cx="57" cy="14" rx="6" ry="3.5" transform="rotate(24 57 14)" fill="#2dd4bf" />
+          <path d="M50 24 C46 16, 54 12, 49 6" fill="none" stroke="#3F7D5B" stroke-width="3" stroke-linecap="round" />
+          <ellipse cx="43" cy="11" rx="6" ry="3.5" transform="rotate(-24 43 11)" fill="#3F7D5B" />
+          <ellipse cx="57" cy="14" rx="6" ry="3.5" transform="rotate(24 57 14)" fill="#CB7087" />
           <!-- Chubby cell membrane -->
-          <circle cx="50" cy="54" r="30" fill="url(#cytoGrad)" stroke="#e0f2fe" stroke-opacity="0.45" stroke-width="2" />
+          <circle cx="50" cy="54" r="30" fill="url(#cytoGrad)" stroke="#CB7087" stroke-width="2.2" />
           <!-- Subtle nucleus ring -->
-          <circle cx="50" cy="56" r="21" fill="rgba(15, 23, 42, 0.14)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" stroke-dasharray="4 3" />
+          <circle cx="50" cy="56" r="21" fill="rgba(203, 112, 135, 0.12)" stroke="#CB7087" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 3" />
           <!-- Expressive eyes -->
           ${isHappy
-            ? `<path d="M35 49 Q39 44 43 49" fill="none" stroke="#090d16" stroke-width="3" stroke-linecap="round" />
-               <path d="M57 49 Q61 44 65 49" fill="none" stroke="#090d16" stroke-width="3" stroke-linecap="round" />`
+            ? `<path d="M35 49 Q39 44 43 49" fill="none" stroke="#2E1A21" stroke-width="3" stroke-linecap="round" />
+               <path d="M57 49 Q61 44 65 49" fill="none" stroke="#2E1A21" stroke-width="3" stroke-linecap="round" />`
             : `<g class="cyto-eye">
-                 <circle cx="39" cy="49" r="4" fill="#090d16" />
-                 <circle cx="37.8" cy="47.6" r="1.4" fill="#ffffff" />
-                 <circle cx="61" cy="49" r="4" fill="#090d16" />
-                 <circle cx="59.8" cy="47.6" r="1.4" fill="#ffffff" />
+                 <circle cx="39" cy="49" r="4" fill="#2E1A21" />
+                 <circle cx="37.8" cy="47.6" r="1.4" fill="#FFF9F4" />
+                 <circle cx="61" cy="49" r="4" fill="#2E1A21" />
+                 <circle cx="59.8" cy="47.6" r="1.4" fill="#FFF9F4" />
                </g>`}
           <!-- Rosy cheeks -->
-          <ellipse cx="32" cy="56" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.55" />
-          <ellipse cx="68" cy="56" rx="4.2" ry="2.4" fill="#fb7185" opacity="0.55" />
+          <ellipse cx="32" cy="56" rx="4.4" ry="2.6" fill="#CB7087" opacity="0.55" />
+          <ellipse cx="68" cy="56" rx="4.4" ry="2.6" fill="#CB7087" opacity="0.55" />
           <!-- Smile -->
-          <path d="${mouthPath}" fill="none" stroke="#090d16" stroke-width="2.8" stroke-linecap="round" />
+          <path d="${mouthPath}" fill="none" stroke="#2E1A21" stroke-width="2.8" stroke-linecap="round" />
         </g>
       </svg>
     `;

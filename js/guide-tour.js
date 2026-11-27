@@ -33,8 +33,8 @@
           <div class="brand-sub">Follow this study loop to retain pathways, lab tests, and exam traps without passive cramming.</div>
         </div>
         <div class="control-group">
-          <button class="btn-ghost" id="openTourModalBtn" type="button">Quick Tour</button>
-          <button class="btn-ghost" id="dismissGuideBtn" type="button" aria-label="Dismiss review guide">Dismiss</button>
+          <button class="btn-secondary" id="openTourModalBtn" type="button">Quick Tour</button>
+          <button class="btn-secondary" id="dismissGuideBtn" type="button" aria-label="Dismiss review guide">Dismiss</button>
         </div>
       </div>
       <div class="guide-steps">
@@ -86,18 +86,20 @@
     modalEl.classList.add("open");
     modalEl.innerHTML = `
       <div class="glass-panel modal-card" role="dialog" aria-modal="true" aria-labelledby="tourModalTitle">
-        <div class="card-meta">
+        <div class="modal-header">
           <span class="module-tag">Study Guide &middot; Step ${idx + 1} of ${TOUR_STEPS.length}</span>
-          <button class="btn-ghost" id="closeTourModalBtn" type="button">Close</button>
+          <button class="btn-secondary" id="closeTourModalBtn" type="button">Close</button>
         </div>
-        <h3 class="lab-title" id="tourModalTitle">${step.title}</h3>
-        <p class="card-summary">${step.body}</p>
-        <div class="reviewer-nav-row">
-          <button class="btn-ghost" id="tourPrevBtn" type="button" ${idx === 0 ? "disabled" : ""}>&lsaquo; Back</button>
-          <div class="control-group">
-            ${idx < TOUR_STEPS.length - 1
-              ? `<button class="btn-primary" id="tourNextBtn" type="button">Next &rsaquo;</button>`
-              : `<button class="btn-primary" id="tourDoneBtn" type="button">Start Reviewing</button>`}
+        <div class="modal-body">
+          <h3 class="lab-title" id="tourModalTitle">${step.title}</h3>
+          <p class="card-summary">${step.body}</p>
+          <div class="reviewer-nav-row">
+            <button class="btn-secondary" id="tourPrevBtn" type="button" ${idx === 0 ? "disabled" : ""}>&lsaquo; Back</button>
+            <div class="control-group">
+              ${idx < TOUR_STEPS.length - 1
+                ? `<button class="btn-primary" id="tourNextBtn" type="button">Next &rsaquo;</button>`
+                : `<button class="btn-primary" id="tourDoneBtn" type="button">Start Reviewing</button>`}
+            </div>
           </div>
         </div>
       </div>

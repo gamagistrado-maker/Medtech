@@ -65,20 +65,11 @@
       renderMascotAndHeader();
     }
 
-    function applyTheme() {
-      const root = document.documentElement;
-      if (root && typeof root.setAttribute === "function") {
-        root.setAttribute("data-theme", appState.theme === "light" ? "light" : "dark");
-      }
-      const btn = document.getElementById("themeToggleBtn");
-      if (btn) btn.textContent = appState.theme === "light" ? "Dark Lab" : "Daylight Lab";
-    }
-
     function applyDockAndSplit() {
       const ws = document.getElementById("workspaceRoot");
       const splitBtn = document.getElementById("toggleSplitBtn");
       if (ws) ws.classList.toggle("split-collapsed", Boolean(appState.splitCollapsed));
-      if (splitBtn) splitBtn.textContent = appState.splitCollapsed ? "Show Split Pane" : "Hide Split Pane";
+      if (splitBtn) splitBtn.textContent = appState.splitCollapsed ? "Show Sidebar" : "Hide Sidebar";
 
       const is3D = appState.dockPane === "stage3d";
       const tabComp = document.getElementById("dockTabCompanionBtn");
@@ -520,16 +511,16 @@
         let rows;
         if (crossMode === "AR") {
           rows = [
-            { label: "Affected (aa)", pct: ((counts.aa || 0) / 4) * 100, frac: `${counts.aa || 0}/4`, color: "var(--rose)" },
-            { label: "Carrier (Aa — unaffected carrier)", pct: ((counts.Aa || 0) / 4) * 100, frac: `${counts.Aa || 0}/4`, color: "var(--amber)" },
-            { label: "Unaffected Non-Carrier (AA)", pct: ((counts.AA || 0) / 4) * 100, frac: `${counts.AA || 0}/4`, color: "var(--teal)" }
+            { label: "Affected (aa)", pct: ((counts.aa || 0) / 4) * 100, frac: `${counts.aa || 0}/4`, color: "var(--status-danger-text)" },
+            { label: "Carrier (Aa — unaffected carrier)", pct: ((counts.Aa || 0) / 4) * 100, frac: `${counts.Aa || 0}/4`, color: "var(--status-warn-text)" },
+            { label: "Unaffected Non-Carrier (AA)", pct: ((counts.AA || 0) / 4) * 100, frac: `${counts.AA || 0}/4`, color: "var(--status-success-text)" }
           ];
         } else {
           const affCount = (counts.HH || 0) + (counts.Hh || 0);
           const unaffCount = counts.hh || 0;
           rows = [
-            { label: "Affected (HH / Hh)", pct: (affCount / 4) * 100, frac: `${affCount}/4`, color: "var(--rose)" },
-            { label: "Unaffected (hh)", pct: (unaffCount / 4) * 100, frac: `${unaffCount}/4`, color: "var(--teal)" }
+            { label: "Affected (HH / Hh)", pct: (affCount / 4) * 100, frac: `${affCount}/4`, color: "var(--status-danger-text)" },
+            { label: "Unaffected (hh)", pct: (unaffCount / 4) * 100, frac: `${unaffCount}/4`, color: "var(--status-success-text)" }
           ];
         }
         breakdownEl.innerHTML = rows.map((r) => `
@@ -773,15 +764,6 @@
         btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
       });
 
-      const themeBtn = document.getElementById("themeToggleBtn");
-      if (themeBtn) {
-        themeBtn.addEventListener("click", () => {
-          appState.theme = appState.theme === "light" ? "dark" : "light";
-          applyTheme();
-          saveState();
-        });
-      }
-
       const guideHeaderBtn = document.getElementById("openGuideHeaderBtn");
       if (guideHeaderBtn) {
         guideHeaderBtn.addEventListener("click", () => {
@@ -944,7 +926,6 @@
     }
 
     // Initial render
-    applyTheme();
     applyDockAndSplit();
     switchTab(appState.activeTab || "reviewer");
     bindGlobalEvents();

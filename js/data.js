@@ -502,10 +502,10 @@
   ];
 
   const MODULES_META = [
-    { id: "disorders", label: "Genetic Disorders", shortLabel: "Disorders", color: "#38bdf8" },
-    { id: "lab", label: "Lab Diagnostics", shortLabel: "Diagnostics", color: "#2dd4bf" },
-    { id: "rdna", label: "Genetic Eng & rDNA", shortLabel: "rDNA Tech", color: "#fbbf24" },
-    { id: "txtl", label: "Transcription & Translation", shortLabel: "Tx & Tl", color: "#34d399" }
+    { id: "disorders", label: "Genetic Disorders", shortLabel: "Disorders", color: "#CB7087" },
+    { id: "lab", label: "Lab Diagnostics", shortLabel: "Diagnostics", color: "#2C6B66" },
+    { id: "rdna", label: "Genetic Eng & rDNA", shortLabel: "rDNA Tech", color: "#9E5C1B" },
+    { id: "txtl", label: "Transcription & Translation", shortLabel: "Tx & Tl", color: "#2E6648" }
   ];
 
   const CODON_TABLE = {

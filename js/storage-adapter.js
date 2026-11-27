@@ -45,7 +45,7 @@
   function createDefaultState() {
     return {
       version: 2,
-      theme: "dark",
+      theme: "rose-cream",
       activeTab: "reviewer",
       splitCollapsed: false,
       dockPane: "companion",
@@ -118,7 +118,7 @@
     if (!rawObj || typeof rawObj !== "object") return def;
 
     const migrated = Object.assign({}, def);
-    migrated.theme = rawObj.theme === "light" ? "light" : "dark";
+    migrated.theme = "rose-cream";
     migrated.activeTab = VALID_TABS.has(rawObj.activeTab) ? rawObj.activeTab : "reviewer";
     migrated.splitCollapsed = Boolean(rawObj.splitCollapsed !== undefined ? rawObj.splitCollapsed : rawObj.stageCollapsed);
     migrated.dockPane = rawObj.dockPane === "stage3d" ? "stage3d" : "companion";
